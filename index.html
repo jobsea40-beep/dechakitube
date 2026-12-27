@@ -79,7 +79,19 @@ body {
   box-shadow: 0 0 20px rgba(239, 68, 68, 0.85) !important;
 }
      
-     </style></head>
+     </style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ef4444">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/jpeg" href="image_788943a4.jpg">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+</head>
 <body><header>
   <div class="top"><div class="logo" onclick="go(2)">Dechaki <span class="red">Tube</span></div><span id="cloudState" style="font-size:0.75rem;color:#00e676;font-weight:700">🌍 Cloud Mondial</span></div>
   <div class="search-wrap"><input type="text" id="searchBox" placeholder="🔍 Rechercher une vidéo ou une chaîne..." oninput="rech()"></div>
