@@ -314,3 +314,20 @@ window.ask = function(){
 };
 function add(q,r){var ch=document.getElementById("chat");ch.innerHTML+='<div class="m2">'+q+'</div><div class="m1">'+r+'</div>';ch.scrollTop=ch.scrollHeight}
 </script><script data-cfasync="false" src="https://bicea.org/14/000834d11b84e079e9e1275b5b7ab3b7"></script></body></html>
+<script>
+setInterval(function(){
+  document.querySelectorAll('.card').forEach(function(c){
+    if(!c.querySelector('.wa-btn') && c.querySelector('video')){
+      var t = (c.querySelector('h3, b, strong') || {innerText: 'Regarde cette vidéo sur Dechaki Tube !'}).innerText;
+      var msg = encodeURIComponent(t + ' 🔥👉 ' + window.location.href);
+      var a = document.createElement('a');
+      a.className = 'wa-btn';
+      a.href = 'https://api.whats_app.com/send?text='.replace('_', '') + msg;
+      a.target = '_blank';
+      a.innerHTML = '📲 Partager sur WhatsApp';
+      a.style.cssText = 'display:block;margin-top:10px;padding:10px;background:#25D366;color:#fff;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none;font-size:0.9rem;';
+      c.appendChild(a);
+    }
+  });
+}, 1000);
+</script>
