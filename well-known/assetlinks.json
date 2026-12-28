@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.jobsea40_beep.twa",
+    "sha256_cert_fingerprints": ["52:05:06:78:54:B0:71:4C:6A:95:71:3F:33:13:B4:BF:FF:01:E7:02:EE:FE:39:E6:BE:3F:EF:EE:73:38:08:47"]
+  }
+}]
