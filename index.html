@@ -392,3 +392,67 @@ setInterval(function(){
   });
 }, 1000);
 </script>
+<div id="gains-section" style="padding: 16px; color: #fff; font-family: sans-serif;">
+  <h2 style="color: #facc15; margin-bottom: 8px;">💰 Programme Partenaire Dechaki Tube</h2>
+  <p style="font-size: 14px; color: #cbd5e1; margin-bottom: 16px;">
+    Monétisez vos vidéos grâce aux revenus publicitaires de la plateforme.
+  </p>
+
+  <!-- Étape 1 : Barre de progression 5 000 vues -->
+  <div style="background: #1e293b; padding: 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #334155;">
+    <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+      <span>Étape 1 : Débloquer la monétisation</span>
+      <span id="vues-statut" style="color: #4ade80; font-weight: bold;">0 / 5 000 vues</span>
+    </div>
+    <div style="background: #0f172a; height: 10px; border-radius: 5px; overflow: hidden;">
+      <div id="barre-vues" style="background: #22c55e; width: 2%; height: 100%;"></div>
+    </div>
+    <p style="font-size: 12px; color: #94a3b8; margin-top: 8px;">
+      🛡️ Anti-triche : 1 compte = 1 vue validée après 60 secondes de visionnage.
+    </p>
+  </div>
+
+  <!-- Étape 2 : Portefeuille & Retrait -->
+  <div style="background: #1e293b; padding: 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #334155;">
+    <div style="font-size: 13px; color: #94a3b8;">Solde disponible</div>
+    <div id="solde-fcfa" style="font-size: 26px; font-weight: bold; color: #facc15; margin: 4px 0;">0 FCFA</div>
+    <div style="font-size: 12px; color: #cbd5e1; margin-bottom: 12px;">
+      Tarif : <strong>300 FCFA / 1 000 vues</strong> après activation • Retrait min. : <strong>2 000 FCFA</strong>
+    </div>
+
+    <select id="moyen-paiement" style="width: 100%; padding: 10px; border-radius: 8px; background: #0f172a; color: #fff; border: 1px solid #475569; margin-bottom: 10px;">
+      <option value="Wave">Wave (Côte d'Ivoire)</option>
+      <option value="Orange Money">Orange Money</option>
+      <option value="MTN MoMo">MTN MoMo</option>
+    </select>
+
+    <input id="numero-paiement" type="tel" placeholder="Numéro Mobile Money (ex: 0700000000)" style="width: 100%; padding: 10px; border-radius: 8px; background: #0f172a; color: #fff; border: 1px solid #475569; margin-bottom: 10px; box-sizing: border-box;" />
+
+    <button onclick="demanderRetrait()" style="width: 100%; padding: 12px; background: #eab308; color: #000; font-weight: bold; border: none; border-radius: 8px; cursor: pointer;">
+      Demander un retrait (Payé le 20 du mois)
+    </button>
+    <p id="message-retrait" style="font-size: 12px; color: #f87171; margin-top: 8px;"></p>
+  </div>
+</div>
+
+<script>
+  function demanderRetrait() {
+    const solde = parseInt(document.getElementById('solde-fcfa').innerText) || 0;
+    const numero = document.getElementById('numero-paiement').value.trim();
+    const moyen = document.getElementById('moyen-paiement').value;
+    const msg = document.getElementById('message-retrait');
+
+    if (solde < 2000) {
+      msg.style.color = '#f87171';
+      msg.innerText = "Minimum de 2 000 FCFA requis après les 5 000 premières vues.";
+      return;
+    }
+    if (numero.length < 8) {
+      msg.style.color = '#f87171';
+      msg.innerText = "Veuillez entrer un numéro " + moyen + " valide.";
+      return;
+    }
+    msg.style.color = '#4ade80';
+    msg.innerText = "✅ Demande envoyée pour " + solde + " FCFA via " + moyen + " (" + numero + "). Traitement le 20 du mois.";
+  }
+</script>
