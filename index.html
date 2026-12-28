@@ -506,4 +506,61 @@ setInterval(function(){
       secGains.style.display = btnGains.classList.contains('act') ? 'block' : 'none';
     }
   }, 500);
-</script>
+</script><script>
+  (function() {
+    // 1. Créer la barre de catégories façon YouTube sous la recherche
+    var header = document.querySelector('header');
+    if (header && !document.getElementById('dt-cats')) {
+      var bar = document.createElement('div');
+      bar.id = 'dt-cats';
+      bar.style.cssText = 'display:flex; gap:8px; overflow-x:auto; padding:8px 2px 2px 2px; scrollbar-width:none;';
+      var cats = ['Tout', 'Musique', 'Sport', 'Humour', 'Tendances'];
+      cats.forEach(function(cat, i) {
+        var btn = document.createElement('button');
+        btn.innerText = cat;
+        btn.style.cssText = 'border:none; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer;'
+          + (i === 0 ? 'background:#fff; color:#0f172a;' : 'background:#1e293b; color:#f8fafc;');
+        btn.onclick = function() {
+          bar.querySelectorAll('button').forEach(function(b) {
+            b.style.background = '#1e293b';
+            b.style.color = '#f8fafc';
+          });
+          btn.style.background = '#fff';
+          btn.style.color = '#0f172a';
+          var search = document.querySelector('header input');
+          if (search) {
+            search.value = (cat === 'Tout') ? '' : cat;
+            search.dispatchEvent(new Event('keyup'));
+            search.dispatchEvent(new Event('input'));
+          }
+        };
+        bar.appendChild(btn);
+      });
+      header.appendChild(bar);
+    }
+
+    // 2. Ajouter un bouton "S'abonner" sur chaque carte vidéo
+    setInterval(function() {
+      document.querySelectorAll('video').forEach(function(v, idx) {
+        var card = v.parentElement && v.parentElement.parentElement;
+        if (card && !card.querySelector('.dt-sub-btn')) {
+          var sub = document.createElement('button');
+          var key = 'dt_sub_' + idx;
+          var isSub = localStorage.getItem(key) === '1';
+          sub.className = 'dt-sub-btn';
+          sub.innerText = isSub ? '🔔 Abonné' : '➕ S\'abonner';
+          sub.style.cssText = 'margin:8px 12px 12px 12px; padding:7px 14px; border:none; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer;'
+            + (isSub ? 'background:#334155; color:#fff;' : 'background:#dc2626; color:#fff;');
+          sub.onclick = function() {
+            var now = localStorage.getItem(key) !== '1';
+            localStorage.setItem(key, now ? '1' : '0');
+            sub.innerText = now ? '🔔 Abonné' : '➕ S\'abonner';
+            sub.style.background = now ? '#334155' : '#dc2626';
+          };
+          card.appendChild(sub);
+        }
+      });
+    }, 1000);
+  })();
+              </script>
+  
