@@ -391,13 +391,12 @@ setInterval(function(){
     }
   });
 }, 1000);
-</script><div id="gains-section" style="display:none; padding: 16px 16px 110px 16px; color: #fff; font-family: sans-serif;">
+</script><<div id="gains-section" style="display:none; padding: 16px 16px 110px 16px; color: #fff; font-family: sans-serif;">
   <h2 style="color: #facc15; margin-bottom: 8px;">💰 Programme Partenaire Dechaki Tube</h2>
   <p style="font-size: 14px; color: #cbd5e1; margin-bottom: 16px;">
     Monétisez vos vidéos grâce aux revenus publicitaires de la plateforme.
   </p>
 
-  <!-- Étape 1 : Barre de progression 5 000 vues -->
   <div style="background: #1e293b; padding: 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #334155;">
     <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
       <span>Étape 1 : Débloquer la monétisation</span>
@@ -411,7 +410,6 @@ setInterval(function(){
     </p>
   </div>
 
-  <!-- Étape 2 : Portefeuille & Retrait (Local + PayPal Étranger) -->
   <div style="background: #1e293b; padding: 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #334155;">
     <div style="font-size: 13px; color: #94a3b8;">Solde disponible</div>
     <div id="solde-fcfa" style="font-size: 26px; font-weight: bold; color: #facc15; margin: 4px 0;">0 FCFA</div>
@@ -437,25 +435,44 @@ setInterval(function(){
 
 <script>
   function changerPlaceholder() {
-    const moyen = document.getElementById('moyen-paiement').value;
-    const champ = document.getElementById('numero-paiement');
+    var moyen = document.getElementById('moyen-paiement').value;
+    var champ = document.getElementById('numero-paiement');
     champ.placeholder = (moyen === 'PayPal')
       ? "Adresse e-mail PayPal (ex: nom@email.com)"
       : "Numéro Mobile Money (ex: 0700000000)";
   }
 
-  function demanderRetrait() {
-    const solde = parseInt(document.getElementById('solde-fcfa').innerText) || 0;
-    const contact = document.getElementById('numero-paiement').value.trim();
-    const moyen = document.getElementById('moyen-paiement').value;
-    const msg = document.getElementById('message-retrait');
+  function actualiserVuesGains() {
+    var texte = document.body.innerText || "";
+    var matchs = texte.match(/(\d+)\s*vue\(s\)/g);
+    var totalVues = 0;
+    if (matchs) {
+      matchs.forEach(function(m) {
+        totalVues += parseInt(m, 10) || 0;
+      });
+    }
+    var lbl = document.getElementById('vues-statut');
+    var barre = document.getElementById('barre-vues');
+    var soldeEl = document.getElementById('solde-fcfa');
+    if (lbl) lbl.innerText = totalVues + " / 5 000 vues";
+    if (barre) barre.style.width = Math.min(100, Math.max(2, (totalVues / 5000) * 100)) + "%";
+    var gains = (totalVues > 5000) ? Math.floor(((totalVues - 5000) / 1000) * 300) : 0;
+    if (soldeEl) soldeEl.innerText = gains + " FCFA";
+    return { totalVues: totalVues, gains: gains };
+  }
 
-    if (solde < 2000) {
+  function demanderRetrait() {
+    var infos = actualiserVuesGains();
+    var contact = document.getElementById('numero-paiement').value.trim();
+    var moyen = document.getElementById('moyen-paiement').value;
+    var msg = document.getElementById('message-retrait');
+
+    if (infos.totalVues < 5000 || infos.gains < 2000) {
       msg.style.color = '#f87171';
-      msg.innerText = "Minimum de 2 000 FCFA requis après les 5 000 premières vues.";
+      msg.innerText = "Minimum de 5 000 vues + 2 000 FCFA requis avant de demander un retrait.";
       return;
     }
-    if (moyen === 'PayPal' && !contact.includes('@')) {
+    if (moyen === 'PayPal' && contact.indexOf('@') === -1) {
       msg.style.color = '#f87171';
       msg.innerText = "Veuillez entrer une adresse e-mail PayPal valide.";
       return;
@@ -465,20 +482,22 @@ setInterval(function(){
       msg.innerText = "Veuillez entrer un numéro " + moyen + " valide.";
       return;
     }
+
+    var chaine = (document.getElementById('t5') ? document.getElementById('t5').innerText.trim() : "Créateur");
+    var texteWA = "💰 DEMANDE DE RETRAIT DECHAKI TUBE\n"
+      + "• Chaîne : " + chaine + "\n"
+      + "• Vues totales : " + infos.totalVues + " vues\n"
+      + "• Montant : " + infos.gains + " FCFA\n"
+      + "• Moyen : " + moyen + "\n"
+      + "• Compte/Numéro : " + contact;
+
     msg.style.color = '#4ade80';
-    msg.innerText = "✅ Demande envoyée pour " + solde + " FCFA via " + moyen + " (" + contact + "). Traitement le 20 du mois.";
+    msg.innerText = "✅ Redirection vers WhatsApp pour valider votre paiement du 20 du mois...";
+    window.open("https://whatsapp.com" + encodeURIComponent(texteWA), "_blank");
   }
 
-  // Afficher uniquement dans l'onglet Gains 5K (t3) et masquer sur l'Accueil
   setInterval(function() {
-    const btnGains = document.getElementById('t3');
-    const secGains = document.getElementById('gains-section');
-    if (btnGains && secGains) {
-      secGains.style.display = btnGains.classList.contains('act') ? 'block' : 'none';
-    }
-  }, 200);
-</script><script>
-  setInterval(function() {
+    actualiserVuesGains();
     var btnGains = document.getElementById('t3');
     var secGains = document.getElementById('gains-section');
     var ancienGains = document.getElementById('p3');
@@ -486,6 +505,5 @@ setInterval(function(){
     if (btnGains && secGains) {
       secGains.style.display = btnGains.classList.contains('act') ? 'block' : 'none';
     }
-  }, 200);
+  }, 500);
 </script>
-
