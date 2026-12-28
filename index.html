@@ -508,13 +508,36 @@ setInterval(function(){
   }, 500);
 </script><script>
   (function() {
-    // 1. Créer la barre de catégories façon YouTube sous la recherche
+    // 1. Cloche de notifications 🔔 dans l'en-tête (façon YouTube)
+    var topBar = document.querySelector('header .top-bar') || document.querySelector('header');
+    if (topBar && !document.getElementById('dt-bell-btn')) {
+      var bell = document.createElement('button');
+      bell.id = 'dt-bell-btn';
+      bell.style.cssText = 'position:relative; background:#1e293b; border:1px solid #334155; color:#fff; border-radius:50%; width:34px; height:34px; font-size:16px; cursor:pointer; margin-left:8px;';
+      bell.innerHTML = '🔔<span id="dt-bell-badge" style="display:none; position:absolute; top:-4px; right:-4px; background:#dc2626; color:#fff; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:10px;">0</span>';
+      bell.onclick = function() {
+        var box = document.getElementById('dt-notif-panel');
+        if (box) box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+        var b = document.getElementById('dt-bell-badge');
+        if (b) b.style.display = 'none';
+      };
+      topBar.appendChild(bell);
+
+      var panel = document.createElement('div');
+      panel.id = 'dt-notif-panel';
+      panel.style.cssText = 'display:none; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px; margin-top:8px; font-size:12px; color:#e2e8f0;';
+      panel.innerHTML = '<div style="font-weight:bold; color:#facc15; margin-bottom:6px;">🔔 Nouvelles vidéos de vos abonnements</div><div id="dt-notif-list">Aucune nouvelle notification pour le moment.</div>';
+      document.querySelector('header').appendChild(panel);
+    }
+
+    // 2. Barre de catégories en haut avec "Abonnements"
     var header = document.querySelector('header');
+    var filtreAbonnements = false;
     if (header && !document.getElementById('dt-cats')) {
       var bar = document.createElement('div');
       bar.id = 'dt-cats';
       bar.style.cssText = 'display:flex; gap:8px; overflow-x:auto; padding:8px 2px 2px 2px; scrollbar-width:none;';
-      var cats = ['Tout', 'Musique', 'Sport', 'Humour', 'Tendances'];
+      var cats = ['Tout', 'Abonnements', 'Musique', 'Sport', 'Humour', 'Tendances'];
       cats.forEach(function(cat, i) {
         var btn = document.createElement('button');
         btn.innerText = cat;
@@ -527,40 +550,83 @@ setInterval(function(){
           });
           btn.style.background = '#fff';
           btn.style.color = '#0f172a';
+          filtreAbonnements = (cat === 'Abonnements');
           var search = document.querySelector('header input');
           if (search) {
-            search.value = (cat === 'Tout') ? '' : cat;
+            search.value = (cat === 'Tout' || cat === 'Abonnements') ? '' : cat;
             search.dispatchEvent(new Event('keyup'));
             search.dispatchEvent(new Event('input'));
           }
+          filtrerParAbonnement(filtreAbonnements);
         };
         bar.appendChild(btn);
       });
       header.appendChild(bar);
     }
 
-    // 2. Ajouter un bouton "S'abonner" sur chaque carte vidéo
-    setInterval(function() {
-      document.querySelectorAll('video').forEach(function(v, idx) {
-        var card = v.parentElement && v.parentElement.parentElement;
-        if (card && !card.querySelector('.dt-sub-btn')) {
-          var sub = document.createElement('button');
-          var key = 'dt_sub_' + idx;
-          var isSub = localStorage.getItem(key) === '1';
-          sub.className = 'dt-sub-btn';
-          sub.innerText = isSub ? '🔔 Abonné' : '➕ S\'abonner';
-          sub.style.cssText = 'margin:8px 12px 12px 12px; padding:7px 14px; border:none; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer;'
-            + (isSub ? 'background:#334155; color:#fff;' : 'background:#dc2626; color:#fff;');
-          sub.onclick = function() {
-            var now = localStorage.getItem(key) !== '1';
-            localStorage.setItem(key, now ? '1' : '0');
-            sub.innerText = now ? '🔔 Abonné' : '➕ S\'abonner';
-            sub.style.background = now ? '#334155' : '#dc2626';
-          };
-          card.appendChild(sub);
+    function getChaineFromBox(box) {
+      var texte = box.innerText || '';
+      var match = texte.match(/^([^\n•]+)\s*•/m);
+      return match ? match[1].trim() : 'createur';
+    }
+
+    function filtrerParAbonnement(actif) {
+      document.querySelectorAll('.wa-btn').forEach(function(waBtn) {
+        var card = waBtn.closest('div[style*="border-radius"]') || waBtn.parentElement;
+        if (!card || card.id === 'playerBox') return;
+        if (!actif) {
+          card.style.display = '';
+        } else {
+          var chaine = getChaineFromBox(card);
+          var isSub = localStorage.getItem('dt_sub_' + chaine.toLowerCase()) === '1';
+          card.style.display = isSub ? '' : 'none';
         }
       });
-    }, 1000);
+    }
+
+    // 3. Bouton S'abonner propre, synchronisé et notifications des abonnements
+    setInterval(function() {
+      var notifs = [];
+      document.querySelectorAll('.wa-btn').forEach(function(waBtn) {
+        var box = waBtn.parentElement;
+        if (!box || box.offsetParent === null || box.id === 'playerBox') return;
+
+        var chaine = getChaineFromBox(box);
+        var key = 'dt_sub_' + chaine.toLowerCase();
+        var isSub = localStorage.getItem(key) === '1';
+
+        if (isSub && notifs.indexOf(chaine) === -1) {
+          notifs.push(chaine);
+        }
+
+        var sub = box.querySelector('.dt-sub-btn');
+        if (!sub) {
+          sub = document.createElement('button');
+          sub.className = 'dt-sub-btn';
+          box.insertBefore(sub, waBtn);
+        }
+
+        sub.innerHTML = isSub ? '🔔 Abonné' : 'S\'abonner';
+        sub.style.cssText = 'display:inline-block; margin:6px 0 8px 0; padding:6px 14px; border:none; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer;'
+          + (isSub ? 'background:#334155; color:#fff;' : 'background:#ffffff; color:#0f172a;');
+
+        sub.onclick = function(e) {
+          e.stopPropagation();
+          var now = localStorage.getItem(key) !== '1';
+          localStorage.setItem(key, now ? '1' : '0');
+          if (filtreAbonnements) filtrerParAbonnement(true);
+        };
+      });
+
+      var badge = document.getElementById('dt-bell-badge');
+      var list = document.getElementById('dt-notif-list');
+      if (badge && list && notifs.length > 0) {
+        badge.innerText = notifs.length;
+        badge.style.display = 'inline-block';
+        list.innerHTML = notifs.map(function(c) {
+          return '<div style="padding:4px 0; border-bottom:1px solid #1e293b;">🎬 <strong>' + c + '</strong> a des vidéos disponibles sur Dechaki Tube !</div>';
+        }).join('');
+      }
+    }, 600);
   })();
-              </script>
-  
+</script>
