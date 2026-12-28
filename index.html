@@ -477,14 +477,15 @@ setInterval(function(){
       secGains.style.display = btnGains.classList.contains('act') ? 'block' : 'none';
     }
   }, 200);
-</script>
+</script><script>
   setInterval(function() {
-    const btnGains = document.getElementById('t3');
-    const secGains = document.getElementById('gains-section');
-    const ancienGains = document.getElementById('p3');
+    var btnGains = document.getElementById('t3');
+    var secGains = document.getElementById('gains-section');
+    var ancienGains = document.getElementById('p3');
     if (ancienGains) ancienGains.style.display = 'none';
     if (btnGains && secGains) {
       secGains.style.display = btnGains.classList.contains('act') ? 'block' : 'none';
     }
   }, 200);
-  
+</script>
+
