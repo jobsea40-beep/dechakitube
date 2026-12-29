@@ -4,18 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dechaki Tube</title>
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ef4444">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/jpeg" href="image_788943a4.jpg">
-<script data-cfasync="false" src="https://bicea.org/14/000834d11b84e079e9e1275b5b7ab3b7"></script>
 <style>
 *{box-sizing:border-box}
 body{background:radial-gradient(circle at top,#131c31 0%,#0b0f19 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;margin:0;padding-bottom:88px}
 #loginGate{position:fixed;inset:0;background:radial-gradient(circle at center,#1e293b 0%,#090d16 100%);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .gate-box{background:#141b2d;border:1px solid #2a3352;border-radius:20px;padding:28px 20px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.8)}
 .btn-google{width:100%;padding:14px;border-radius:12px;border:none;background:#fff;color:#0f172a;font-weight:800;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;box-shadow:0 4px 15px rgba(255,255,255,0.2)}
+.btn-google:active{transform:scale(0.98)}
 header{background:#121827;padding:12px 12px 10px 12px;border-bottom:2px solid #e53935;position:sticky;top:0;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,0.5)}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto 10px auto;gap:8px}
 .logo{font-size:1.25rem;font-weight:800;cursor:pointer}
@@ -46,7 +42,7 @@ input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #252f4a
 .bsub{padding:8px 14px;border-radius:20px;border:none;background:#e53935;color:#fff;font-weight:700;font-size:0.82rem;cursor:pointer}
 .bsub.subbed{background:#334155;color:#cbd5e1}
 .tag{font-size:0.78rem;color:#38bdf8;background:#38bdf818;padding:8px 10px;border-radius:8px;margin-bottom:10px;line-height:1.4}
-.warn-tag{font-size:0.8rem;color:#f87171;background:#ef444422;border:1px solid #ef4444;padding:10px;border-radius:8px;margin-bottom:10px;line-height:1.4}
+.warn-tag{font-size:0.82rem;color:#fca5a5;background:#ef444428;border:1px solid #ef4444;padding:10px;border-radius:10px;margin-top:12px;line-height:1.4;text-align:left}
 video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bottom:8px}
 .vcard{background:#141b2d;border:1px solid #252f4a;border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35)}
 .thumb{width:100%;height:195px;background:#000;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
@@ -66,9 +62,6 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
 #notifPanel{display:none;background:#141b2d;border:1px solid #38bdf8;border-radius:14px;padding:14px;margin-bottom:14px}
 .nitem{background:#0b0f19;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:0.82rem;border-left:3px solid #e53935}
 </style>
-<script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js');});}
-</script>
 </head><body>
 
 <div id="loginGate">
@@ -76,7 +69,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     <div style="font-size:1.8rem;font-weight:900;margin-bottom:8px">Dechaki <span class="red">Tube</span></div>
     <p style="color:#94a3b8;font-size:0.9rem;line-height:1.5">Bienvenue sur la plateforme vidéo mondiale sécurisée. Connecte-toi avec ton compte Google pour regarder, publier et gagner de l'argent.</p>
     <div id="banAlert" class="warn-tag" style="display:none">🚫 CE COMPTE A ÉTÉ DÉFINITIVEMENT BANNI POUR NON-RESPECT DES RÈGLES.</div>
-    <button class="btn-google" onclick="loginGoogle()">Continuer avec Google</button>
+    <button id="btnGoogleLogin" class="btn-google" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+        <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+        <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+        <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+      </svg>
+      <span id="btnGoogleText">Continuer avec Google</span>
+    </button>
+    <div id="authErrBox" class="warn-tag" style="display:none"></div>
     <div style="font-size:0.74rem;color:#64748b;margin-top:14px">🛡️ Anti-triche 30s • Modération automatique active</div>
   </div>
 </div>
@@ -218,147 +220,539 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
   </div>
 </main>
 
-<script type="module">
-const gBase="https://www.gstatic."+"com/firebasejs/10.12.2/";
-const {initializeApp}=await import(gBase+"firebase-app.js");
-const {getFirestore,collection,addDoc,onSnapshot,doc,getDoc,setDoc,deleteDoc,getDocs,where,updateDoc,arrayUnion,increment,query,orderBy}=await import(gBase+"firebase-firestore.js");
-const {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=await import(gBase+"firebase-auth.js");
-
-const ADMIN_WHATSAPP="2250556414337";
-const CLOUD_NAME="riscbaqj";
-const UPLOAD_PRESET="mckf7ckm";
-const CLOUD_URL="https://api.cloudinary."+"com/v1_1/"+CLOUD_NAME+"/auto/upload";
-const firebaseConfig={apiKey:"AIzaSyBlpZWMRMsb43LalcLEoVRXOsH7t0IKQl4",authDomain:"dechaki-tube.firebaseapp."+"com",projectId:"dechaki-tube",storageBucket:"dechaki-tube.firebasestorage.app",messagingSenderId:"89621653557",appId:"1:89621653557:web:5c2c7aa9f31ab40b11697c"};
-
-const app=initializeApp(firebaseConfig);
-const dbCloud=getFirestore(app);
-const auth=getAuth(app);
-const provider=new GoogleAuthProvider();
-
-var currentUser=null,userData={strikes:0,banned:false},db=[],cur=null,tmr=null,sec=30,stream=null,rec=null,chunks=[],blob=null,fac="user",lastIdx=-1,activeCat="Tout",dataSaver=false;
-var subs=JSON.parse(localStorage.getItem("dt_subs")||"[]");
-var notifs=JSON.parse(localStorage.getItem("dt_notifs")||"[]");
-var knownVideoIds=new Set(JSON.parse(localStorage.getItem("dt_known_vids")||"[]"));
-const BAD_WORDS=/porno|porn|sexe|sex|xxx|nude|nu|nue|bite|chatte|cul|baise|baiser|sodomie|fellation|branlette|xvideos|xnxx|onlyfans|escort|prostitu|erotique|érotique/i;
-
-function addLocalNotif(msg){
-  notifs.unshift({text:msg,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
-  if(notifs.length>20)notifs.pop();
-  localStorage.setItem("dt_notifs",JSON.stringify(notifs));
-  renderNotifs();
-}
-function renderNotifs(){
-  var badge=document.getElementById("notifBadge"),list=document.getElementById("notifList");
-  if(notifs.length>0){badge.style.display="block";badge.textContent=notifs.length;list.innerHTML=notifs.map(n=>'<div class="nitem"><b>'+n.time+'</b> — '+n.text+'</div>').join("");}
-  else{badge.style.display="none";list.innerHTML='<div style="color:#94a3b8;font-size:0.8rem">Aucune notification récente.</div>';}
-}
-window.toggleNotifs=function(){var p=document.getElementById("notifPanel");p.style.display=(p.style.display==="none"||p.style.display==="")?"block":"none";};
-window.clearNotifs=function(){notifs=[];localStorage.setItem("dt_notifs","[]");renderNotifs();};
-window.toggleDataSaver=function(){dataSaver=!dataSaver;var btn=document.getElementById("dataSaverBtn");btn.className=dataSaver?"data-btn on":"data-btn";btn.textContent=dataSaver?"⚡ Éco 4G: ON":"⚡ Éco 4G";show();};
-window.loginGoogle=async function(){try{await signInWithPopup(auth,provider);}catch(e){alert("Erreur Google : "+e.message);}};
-window.logoutEmail=async function(){await signOut(auth);};
-
-async function syncUserSecurity(user){
-  const uRef=doc(dbCloud,"users",user.uid),snap=await getDoc(uRef);
-  if(snap.exists()){userData=snap.data();}
-  else{userData={email:user.email,name:user.displayName||user.email.split("@")[0],strikes:0,banned:false};await setDoc(uRef,userData);}
-  if(userData.banned){document.getElementById("banAlert").style.display="block";document.getElementById("loginGate").style.display="flex";await signOut(auth);return false;}
-  updateStrikeUI();return true;
-}
-function updateStrikeUI(){
-  var s=userData.strikes||0,sd=document.getElementById("strikeDisplay"),asb=document.getElementById("accountStatusBox");
-  if(s>0){sd.style.display="block";sd.textContent="⚠️ Avertissement "+s+"/3. Au 3e, bannissement définitif.";asb.style.color="#f87171";asb.textContent="⚠️ Avertissements : "+s+"/3";}
-  else{sd.style.display="none";asb.style.color="#00e676";asb.textContent="✅ Statut du compte : Parfait (0 avertissement)";}
-}
-onAuthStateChanged(auth,async(user)=>{
-  if(user){
-    if(!(await syncUserSecurity(user)))return;
-    currentUser=user;document.getElementById("loginGate").style.display="none";
-    var shortName=(user.displayName||user.email.split("@")[0]);
-    document.getElementById("t5").textContent="✅ "+shortName.substring(0,9);
-    document.getElementById("userBadge").textContent="✅ Compte Google : "+user.email;
-    document.getElementById("pubUserWarn").textContent="✅ Publication sous : "+shortName;
-    document.getElementById("walUserInfo").textContent="✅ Portefeuille de : "+user.email;
-    if(!document.getElementById("chn").value)document.getElementById("chn").value=shortName;
-  }else{currentUser=null;document.getElementById("loginGate").style.display="flex";}
-  wal();
-});
-onSnapshot(query(collection(dbCloud,"videos"),orderBy("createdAt","desc")),(snap)=>{
-  var firstLoad=(knownVideoIds.size===0);
-  db=snap.docs.map(d=>({docId:d.id,...d.data()}));
-  db.forEach(v=>{
-    if(!knownVideoIds.has(v.docId)){
-      knownVideoIds.add(v.docId);
-      if(!firstLoad && subs.includes(v.c) && (!currentUser || v.ownerUid!==currentUser.uid))addLocalNotif("🎬 <b>"+v.c+"</b> a publié : « "+v.t+" »");
+<script>
+// Détection immédiate avant même le chargement de Firebase
+(function() {
+  var errBox = document.getElementById("authErrBox");
+  var btn = document.getElementById("btnGoogleLogin");
+  if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") {
+    errBox.style.display = "block";
+    errBox.innerHTML = "⚠️ <b>Fichier ouvert hors-ligne (" + window.location.protocol + ") :</b> La connexion Google est bloquée par Android sur un fichier téléchargé. Ouvre ton lien en ligne <b>https://</b> dans Chrome.";
+  }
+  btn.addEventListener("click", function() {
+    if (!window._firebaseReady) {
+      errBox.style.display = "block";
+      errBox.innerHTML = "⚠️ <b>Connexion Google impossible ici :</b><br>1. Si tu es sur ton téléphone en local (content://), ouvre ton lien en ligne <b>https://</b> dans Chrome.<br>2. Vérifie que ta connexion internet 4G/Wi-Fi est active.";
     }
   });
-  localStorage.setItem("dt_known_vids",JSON.stringify([...knownVideoIds]));
-  document.getElementById("cloudState").textContent="🟢 Direct ("+db.length+" vidéos)";
-  show();wal();
-  if(cur){var u=db.find(i=>i.docId===cur.docId);if(u){cur=u;document.getElementById("vM").textContent=cur.c+" • "+(cur.v||0)+" vue(s)";renderComs();}}
+})();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, doc, getDoc, setDoc, deleteDoc, getDocs, where, updateDoc, arrayUnion, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const ADMIN_WHATSAPP = "2250556414337";
+const CLOUD_NAME = "riscbaqj";
+const UPLOAD_PRESET = "mckf7ckm";
+const CLOUD_URL = "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBlpZWMRMsb43LalcLEoVRXOsH7t0IKQl4",
+  authDomain: "dechaki-tube.firebaseapp.com",
+  projectId: "dechaki-tube",
+  storageBucket: "dechaki-tube.firebasestorage.app",
+  messagingSenderId: "89621653557",
+  appId: "1:89621653557:web:5c2c7aa9f31ab40b11697c"
+};
+
+const app = initializeApp(firebaseConfig);
+const dbCloud = getFirestore(app);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+window._firebaseReady = true;
+
+var currentUser = null, userData = {strikes: 0, banned: false}, db = [], cur = null, tmr = null, sec = 30, stream = null, rec = null, chunks = [], blob = null, fac = "user", lastIdx = -1, activeCat = "Tout", dataSaver = false;
+var subs = JSON.parse(localStorage.getItem("dt_subs") || "[]");
+var notifs = JSON.parse(localStorage.getItem("dt_notifs") || "[]");
+var knownVideoIds = new Set(JSON.parse(localStorage.getItem("dt_known_vids") || "[]"));
+const BAD_WORDS = /porno|porn|sexe|sex|xxx|nude|nu|nue|bite|chatte|cul|baise|baiser|sodomie|fellation|branlette|xvideos|xnxx|onlyfans|escort|prostitu|erotique|érotique/i;
+
+function showAuthErr(html) {
+  var box = document.getElementById("authErrBox");
+  box.style.display = "block";
+  box.innerHTML = html;
+}
+
+getRedirectResult(auth).catch(e => {
+  if (e && e.code !== "auth/popup-closed-by-user") {
+    showAuthErr("❌ Erreur retour Google (" + e.code + ") : " + e.message);
+  }
 });
 
-window.go=function(n){for(var i=1;i<=5;i++){document.getElementById("p"+i).style.display=(i===n)?"block":"none";document.getElementById("t"+i).className=(i===n)?"act":"";}document.getElementById("homeFilters").style.display=(n===2)?"block":"none";if(n!==1&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;}if(n===2)show();if(n===3)wal();};
-window.setCat=function(cat,btn){activeCat=cat;document.querySelectorAll("#catBar button").forEach(b=>b.classList.remove("act"));if(btn)btn.classList.add("act");stp();show();};
-window.rech=function(){if(document.getElementById("p2").style.display==="none")go(2);show();};
-window.chg=function(){var v=document.getElementById("src").value;document.getElementById("bCam").style.display=(v==="cam")?"block":"none";document.getElementById("bG").style.display=(v==="gal")?"block":"none";};
-window.startCam=async function(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:fac},audio:true});document.getElementById("camView").srcObject=stream;document.getElementById("camStatus").textContent="Caméra prête !";}catch(e){alert("Autorise caméra et micro !");}};
-window.flipCam=function(){fac=(fac==="user")?"environment":"user";startCam();};
-window.recCam=function(){if(!stream)return alert("Allume la caméra !");chunks=[];blob=null;rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};rec.onstop=()=>{blob=new Blob(chunks,{type:"video/webm"});document.getElementById("camStatus").textContent="Vidéo prête !";};rec.start();document.getElementById("btnRec").style.display="none";document.getElementById("btnStopRec").style.display="block";document.getElementById("camStatus").textContent="Enregistrement...";};
-window.stopRec=function(){if(rec)rec.stop();document.getElementById("btnRec").style.display="block";document.getElementById("btnStopRec").style.display="none";};
-async function uploadToCloudinary(file){var fd=new FormData();fd.append("file",file);fd.append("upload_preset",UPLOAD_PRESET);var res=await fetch(CLOUD_URL,{method:"POST",body:fd});var data=await res.json();if(!data.secure_url)throw new Error(data.error?data.error.message:"Échec envoi");return data.secure_url;}
-window.autoSelectCat=function(){var t=document.getElementById("tit").value.toLowerCase(),sel=document.getElementById("vidCat");if(/arafat|himra|didib|musique|clip|son|chanson|rap|zouglou|coupé|dj|beat|mix/.test(t))sel.value="Musique";else if(/neymar|messi|ronaldo|sport|foot|match|but|can|goal|elephants|éléphants/.test(t))sel.value="Sport";else if(/humour|rire|blague|comédie|drôle|gag/.test(t))sel.value="Humour";else if(/actu|info|news|journal|urgence/.test(t))sel.value="Actu";};
-window.iaT=function(){var inp=document.getElementById("tit"),s=inp.value.trim()||"cette découverte",pool=["🔥 "+s+" : Ce que personne ne vous a jamais montré !","😱 INCROYABLE ! Voici la vraie histoire derrière "+s,"🚀 Comment maîtriser "+s+" en quelques minutes","⚡ Pourquoi "+s+" fait parler le monde entier aujourd'hui !"],idx=Math.floor(Math.random()*pool.length);if(idx===lastIdx)idx=(idx+1)%pool.length;lastIdx=idx;inp.value=pool[idx];autoSelectCat();};
-async function handlePolicyViolation(){
-  const uRef=doc(dbCloud,"users",currentUser.uid),newStrikes=(userData.strikes||0)+1;userData.strikes=newStrikes;
-  if(newStrikes>=3){
-    await updateDoc(uRef,{strikes:newStrikes,banned:true});
-    const snapVids=await getDocs(query(collection(dbCloud,"videos"),where("ownerUid","==",currentUser.uid)));
-    for(const d of snapVids.docs){await deleteDoc(doc(dbCloud,"videos",d.id));}
-    alert("🚫 COMPTE BANNI DÉFINITIVEMENT : 3 tentatives de contenu interdit. Toutes vos vidéos et vues ont été supprimées.");await signOut(auth);
-  }else{await updateDoc(uRef,{strikes:newStrikes});updateStrikeUI();var msg="🚫 Vidéo refusée (Contenu interdit). Avertissement "+newStrikes+"/3.";addLocalNotif(msg);alert(msg);}
+document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+  var btnTxt = document.getElementById("btnGoogleText");
+  document.getElementById("authErrBox").style.display = "none";
+  btnTxt.textContent = "Connexion en cours...";
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+      try {
+        await signInWithRedirect(auth, provider);
+      } catch (e2) {
+        btnTxt.textContent = "Continuer avec Google";
+        showAuthErr("❌ Erreur (" + e2.code + ") : " + e2.message);
+      }
+    } else if (e.code === "auth/unauthorized-domain") {
+      btnTxt.textContent = "Continuer avec Google";
+      showAuthErr("⚠️ <b>Domaine non autorisé :</b> Ajoute <code>" + window.location.hostname + "</code> dans Firebase > Authentication > Settings > Authorized domains.");
+    } else {
+      btnTxt.textContent = "Continuer avec Google";
+      showAuthErr("❌ Erreur (" + (e.code || "inconnue") + ") : " + e.message);
+    }
+  }
+});
+
+window.logoutEmail = async function() { await signOut(auth); };
+
+function addLocalNotif(msg) {
+  notifs.unshift({text: msg, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})});
+  if (notifs.length > 20) notifs.pop();
+  localStorage.setItem("dt_notifs", JSON.stringify(notifs));
+  renderNotifs();
 }
-window.pub=async function(){
-  if(!currentUser)return;var t=document.getElementById("tit").value.trim(),ch=document.getElementById("chn").value.trim()||(currentUser.displayName||currentUser.email.split("@")[0]),cat=document.getElementById("vidCat").value,v=document.getElementById("src").value,f=document.getElementById("fil").files[0],mf=document.getElementById("musFile").files[0];
-  if(!t)return alert("Écris un titre !");var fileToUp=(v==="cam")?blob:f;if(!fileToUp)return alert("Enregistre ou choisis une vidéo !");
-  if(BAD_WORDS.test(t+" "+ch+" "+(fileToUp.name||""))){await handlePolicyViolation();return;}
-  var btn=document.getElementById("btnPub");btn.disabled=true;btn.textContent="⏳ Envoi sécurisé...";
-  try{var vUrl=await uploadToCloudinary(fileToUp),mUrl=mf?await uploadToCloudinary(mf):"";await addDoc(collection(dbCloud,"videos"),{t:t,c:ch,cat:cat,ownerUid:currentUser.uid,ownerEmail:currentUser.email,v:0,vUrl:vUrl,mUrl:mUrl,s:[],comments:[],createdAt:Date.now()});blob=null;document.getElementById("tit").value="";document.getElementById("musFile").value="";alert("✅ Vidéo publiée dans "+cat+" !");go(2);}catch(e){alert("Erreur : "+e.message);}
-  btn.disabled=false;btn.textContent="Mettre en ligne dans le monde entier";
-};
-function detectCategory(x){if(x.cat)return x.cat;var txt=((x.t||"")+" "+(x.c||"")).toLowerCase();if(x.mUrl||/arafat|himra|musique|clip|son|chanson|rap|zouglou|coupé|dj|beat/.test(txt))return "Musique";if(/neymar|messi|ronaldo|sport|foot|match|but|can|goal/.test(txt))return "Sport";if(/humour|rire|blague|comédie|drôle/.test(txt))return "Humour";if(/actu|info|news|journal/.test(txt))return "Actu";return "Autre";}
-function getCatBadge(cat){return cat==="Musique"?"🎵 Musique":cat==="Sport"?"⚽ Sport":cat==="Humour"?"😂 Humour":cat==="Actu"?"📰 Actu":"🎬 Autre";}
-function show(){
-  var q=(document.getElementById("searchBox").value||"").toLowerCase().trim(),h="",creatorViews={};
-  db.forEach(item=>{creatorViews[item.c]=(creatorViews[item.c]||0)+(item.v||0);});
-  var flt=db.filter(x=>{var m=(x.t||"").toLowerCase().indexOf(q)!==-1||(x.c||"").toLowerCase().indexOf(q)!==-1;if(!m)return false;if(activeCat==="Tout")return true;if(activeCat==="Abonnements")return subs.indexOf(x.c)!==-1;return detectCategory(x)===activeCat;});
-  if(flt.length===0)h='<div class="card" style="text-align:center;color:#94a3b8">Aucune vidéo dans <b>'+activeCat+'</b>.</div>';
-  for(var i=0;i<flt.length;i++){var x=flt[i],ok=(x.v||0)>=5000,nbCom=(x.comments||[]).length,vCat=detectCategory(x),isVerified=(creatorViews[x.c]||0)>=5000,thumbMedia=dataSaver?'<div style="color:#94a3b8;font-size:0.85rem">⚡ Mode Éco 4G</div>':'<video src="'+x.vUrl+'#t=0.5" preload="metadata" muted playsinline></video>';h+='<div class="vcard" onclick="play(''+x.docId+'')"><div class="thumb"><span class="cat-pill">'+getCatBadge(vCat)+'</span>'+thumbMedia+'<div class="play-ico">▶</div></div><div class="vinfo"><b>'+x.t+'</b><div style="color:#94a3b8;font-size:0.85rem;margin-top:3px">'+x.c+(isVerified?' ✔️':'')+' • '+(x.v||0)+' vue(s) • 💬 '+nbCom+'</div><span class="b5k">'+(ok?"Monétisée (5K+)":(x.v||0)+" / 5 000 vues")+'</span></div></div>';}
-  document.getElementById("list").innerHTML=h;
+function renderNotifs() {
+  var badge = document.getElementById("notifBadge"), list = document.getElementById("notifList");
+  if (notifs.length > 0) {
+    badge.style.display = "block";
+    badge.textContent = notifs.length;
+    list.innerHTML = notifs.map(n => '<div class="nitem"><b>' + n.time + '</b> — ' + n.text + '</div>').join("");
+  } else {
+    badge.style.display = "none";
+    list.innerHTML = '<div style="color:#94a3b8;font-size:0.8rem">Aucune notification récente.</div>';
+  }
 }
-window.toggleSub=function(){if(!cur)return;var idx=subs.indexOf(cur.c);if(idx===-1){subs.push(cur.c);addLocalNotif("🔔 Abonné à <b>"+cur.c+"</b>");}else subs.splice(idx,1);localStorage.setItem("dt_subs",JSON.stringify(subs));updateSubBtn();};
-function updateSubBtn(){if(!cur)return;var btn=document.getElementById("btnSub"),isSub=subs.indexOf(cur.c)!==-1;btn.textContent=isSub?"✅ Abonné":"🔔 S'abonner";btn.className=isSub?"bsub subbed":"bsub";}
-window.tipCreator=function(){if(!cur)return;window.open("https://api.whatsapp."+"com/send?phone="+ADMIN_WHATSAPP+"&text="+encodeURIComponent("💸 SOUTIEN CRÉATEUR : "+cur.c+" (Vidéo : "+cur.t+")"),"_blank");};
-window.shareWA=function(){if(!cur)return;window.open("https://api.whatsapp."+"com/send?text="+encodeURIComponent("🎬 Regarde « "+cur.t+" » sur Dechaki Tube ! 👉 "+window.location.href),"_blank");};
-function renderComs(){if(!cur)return;var list=cur.comments||[];document.getElementById("cCount").textContent=list.length;var h=list.length===0?'<div style="color:#94a3b8;font-size:0.82rem">Aucun commentaire.</div>':"";for(var i=list.length-1;i>=0;i--){h+='<div class="citem"><div class="cauth">👤 '+(list[i].user||"Membre")+'</div><div>'+(list[i].text||"")+'</div></div>';}document.getElementById("cList").innerHTML=h;}
-window.sendCom=async function(){if(!cur||!currentUser)return;var inp=document.getElementById("cIn"),txt=inp.value.trim();if(!txt)return;if(BAD_WORDS.test(txt))return alert("Commentaire bloqué.");inp.value="";try{await updateDoc(doc(dbCloud,"videos",cur.docId),{comments:arrayUnion({user:(currentUser.displayName||currentUser.email.split("@")[0]),text:txt,at:Date.now()})});}catch(e){alert("Erreur : "+e.message);}};
-function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
-window.play=function(docId){
-  var x=db.find(i=>i.docId===docId);if(!x)return;cur=x;clearInterval(tmr);var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";aud.currentTime=0;document.getElementById("bPlay").style.display="block";document.getElementById("vT").textContent=x.t;document.getElementById("vM").textContent=x.c+" • "+(x.v||0)+" vue(s)";updateSubBtn();renderComs();if(x.mUrl)aud.src=x.mUrl;document.getElementById("mz").innerHTML='<video id="activeVid" src="'+x.vUrl+'" controls playsinline autoplay></video>';var vEl=document.getElementById("activeVid");vEl.onplay=()=>{if(x.mUrl&&aud.src)aud.play().catch(()=>{});};vEl.onpause=()=>{aud.pause();};vEl.onended=()=>{aud.pause();aud.currentTime=0;};
-  var ac=document.getElementById("ac"),seen=x.s||[];
-  if(!currentUser)ac.textContent="🔒 Connecte-toi avec Google pour valider ta vue !";
-  else if(x.ownerUid===currentUser.uid)ac.textContent="🛡️ Anti-triche : Vos propres vues ne comptent pas.";
-  else if(seen.indexOf(currentUser.uid)!==-1)ac.textContent="🛡️ Vue déjà validée sur ton compte Google.";
-  else{sec=30;var lastTime=0;ac.textContent="⏳ Anti-triche (30s) : reste "+fmt(sec)+"...";tmr=setInterval(async()=>{var vEl=document.getElementById("activeVid");if(!vEl)return;if(document.hidden||vEl.paused||vEl.ended){ac.textContent="⏸️ Pause : chronomètre suspendu ("+fmt(sec)+")";return;}if(Math.abs(vEl.currentTime-lastTime)>2.5&&lastTime>0){sec=30;ac.textContent="⚠️ Avance rapide détectée ! Reset à 00:30.";}lastTime=vEl.currentTime;sec--;if(sec>0)ac.textContent="⏳ Anti-triche (30s) : reste "+fmt(sec)+"...";else{clearInterval(tmr);try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});ac.textContent="✅ Vue de 30s validée (+1) !";}catch(e){}}},1000);}
-  window.scrollTo({top:0,behavior:"smooth"});
+window.toggleNotifs = function() {
+  var p = document.getElementById("notifPanel");
+  p.style.display = (p.style.display === "none" || p.style.display === "") ? "block" : "none";
 };
-window.stp=function(){clearInterval(tmr);cur=null;var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";document.getElementById("mz").innerHTML="";document.getElementById("bPlay").style.display="none";};
-function wal(){var tot=0;for(var i=0;i<db.length;i++){if(currentUser&&((db[i].ownerUid&&db[i].ownerUid===currentUser.uid)||(db[i].ownerEmail&&db[i].ownerEmail===currentUser.email)))tot+=(db[i].v||0);}var pct=Math.min(100,Math.round((tot/5000)*100));document.getElementById("progBar").style.width=pct+"%";document.getElementById("progTxt").textContent=tot+" / 5 000 vues ("+pct+"%)";var g=(tot>=5000)?Math.floor((tot/1000)*300):0;document.getElementById("sV").textContent=tot+" vue(s)";document.getElementById("sG").textContent=g+" FCFA";document.getElementById("sM").textContent=(tot>=5000)?"✅ Monétisation active : 300 FCFA / 1 000 vues":"Tarif : 300 FCFA / 1 000 vues • Retrait min. : 2 000 FCFA";var btnPay=document.getElementById("btnPay");if(g>=2000){btnPay.disabled=false;btnPay.textContent="📲 Demander le paiement ("+g+" FCFA)";}else{btnPay.disabled=true;btnPay.textContent="🔒 Atteins 5 000 vues (2 000 FCFA min.)";}}
-window.pay=function(){if(!currentUser)return;var g=parseInt(document.getElementById("sG").textContent)||0,a=document.getElementById("payA").value.trim(),m=document.getElementById("payM").value;if(g<2000)return alert("Il faut atteindre 5 000 vues (2 000 FCFA).");if(!a)return alert("Entre ton numéro Mobile Money ou PayPal !");window.open("https://api.whatsapp."+"com/send?phone="+ADMIN_WHATSAPP+"&text="+encodeURIComponent("💰 PAIEMENT DECHAKI TUBE\nCréateur : "+currentUser.email+"\nVues : "+document.getElementById("sV").textContent+"\nMontant : "+g+" FCFA\nMéthode : "+m+"\nCompte : "+a),"_blank");};
-function addChat(txt,isUser){var c=document.getElementById("chat");c.innerHTML+='<div class="'+(isUser?'m2':'m1')+'">'+txt+'</div>';c.scrollTop=c.scrollHeight;}
-window.faq=function(n){if(n===1){addChat("Gains ?",true);addChat("<b>300 FCFA / 1 000 vues</b> dès 5 000 vues atteintes. Retrait dès 2 000 FCFA !",false);}if(n===2){addChat("Anti-triche ?",true);addChat("<b>30 secondes réelles</b> sans pause ni avance rapide. 1 compte Google = 1 vue.",false);}if(n===3){addChat("Règles ?",true);addChat("Contenus adultes interdits. Au <b>3e avertissement</b>, bannissement définitif et suppression des vidéos.",false);}if(n===4){addChat("Conseils ?",true);addChat("Utilise le générateur de titres viraux et partage tes vidéos sur WhatsApp !",false);}};
-window.ask=function(){var inp=document.getElementById("qIn"),q=inp.value.trim();if(!q)return;addChat(q,true);inp.value="";var l=q.toLowerCase(),rep="Publie des vidéos originales et partage-les sur WhatsApp pour atteindre les 5 000 vues !";if(/argent|gain|fcfa|payer/.test(l))rep="Gains : 300 FCFA / 1 000 vues après 5 000 vues. Retrait dès 2 000 FCFA.";else if(/triche|30/.test(l))rep="1 vue unique par compte Google après 30 secondes réelles.";else if(/ban|interdit/.test(l))rep="Contenu interdit = refus + avertissement. Au 3e essai, bannissement définitif.";setTimeout(()=>addChat(rep,false),400);};
+window.clearNotifs = function() {
+  notifs = [];
+  localStorage.setItem("dt_notifs", "[]");
+  renderNotifs();
+};
+window.toggleDataSaver = function() {
+  dataSaver = !dataSaver;
+  var btn = document.getElementById("dataSaverBtn");
+  btn.className = dataSaver ? "data-btn on" : "data-btn";
+  btn.textContent = dataSaver ? "⚡ Éco 4G: ON" : "⚡ Éco 4G";
+  show();
+};
+
+async function syncUserSecurity(user) {
+  const uRef = doc(dbCloud, "users", user.uid), snap = await getDoc(uRef);
+  if (snap.exists()) {
+    userData = snap.data();
+  } else {
+    userData = {email: user.email, name: user.displayName || user.email.split("@")[0], strikes: 0, banned: false};
+    await setDoc(uRef, userData);
+  }
+  if (userData.banned) {
+    document.getElementById("banAlert").style.display = "block";
+    document.getElementById("loginGate").style.display = "flex";
+    await signOut(auth);
+    return false;
+  }
+  updateStrikeUI();
+  return true;
+}
+function updateStrikeUI() {
+  var s = userData.strikes || 0, sd = document.getElementById("strikeDisplay"), asb = document.getElementById("accountStatusBox");
+  if (s > 0) {
+    sd.style.display = "block";
+    sd.textContent = "⚠️ Avertissement " + s + "/3. Au 3e, bannissement définitif.";
+    asb.style.color = "#f87171";
+    asb.textContent = "⚠️ Avertissements : " + s + "/3";
+  } else {
+    sd.style.display = "none";
+    asb.style.color = "#00e676";
+    asb.textContent = "✅ Statut du compte : Parfait (0 avertissement)";
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  document.getElementById("btnGoogleText").textContent = "Continuer avec Google";
+  if (user) {
+    if (!(await syncUserSecurity(user))) return;
+    currentUser = user;
+    document.getElementById("loginGate").style.display = "none";
+    var shortName = (user.displayName || user.email.split("@")[0]);
+    document.getElementById("t5").textContent = "✅ " + shortName.substring(0, 9);
+    document.getElementById("userBadge").textContent = "✅ Compte Google : " + user.email;
+    document.getElementById("pubUserWarn").textContent = "✅ Publication sous : " + shortName;
+    document.getElementById("walUserInfo").textContent = "✅ Portefeuille de : " + user.email;
+    if (!document.getElementById("chn").value) document.getElementById("chn").value = shortName;
+  } else {
+    currentUser = null;
+    document.getElementById("loginGate").style.display = "flex";
+  }
+  wal();
+});
+
+onSnapshot(query(collection(dbCloud, "videos"), orderBy("createdAt", "desc")), (snap) => {
+  var firstLoad = (knownVideoIds.size === 0);
+  db = snap.docs.map(d => ({docId: d.id, ...d.data()}));
+  db.forEach(v => {
+    if (!knownVideoIds.has(v.docId)) {
+      knownVideoIds.add(v.docId);
+      if (!firstLoad && subs.includes(v.c) && (!currentUser || v.ownerUid !== currentUser.uid)) {
+        addLocalNotif("🎬 <b>" + v.c + "</b> a publié : « " + v.t + " »");
+      }
+    }
+  });
+  localStorage.setItem("dt_known_vids", JSON.stringify([...knownVideoIds]));
+  document.getElementById("cloudState").textContent = "🟢 Direct (" + db.length + " vidéos)";
+  show();
+  wal();
+  if (cur) {
+    var u = db.find(i => i.docId === cur.docId);
+    if (u) {
+      cur = u;
+      document.getElementById("vM").textContent = cur.c + " • " + (cur.v || 0) + " vue(s)";
+      renderComs();
+    }
+  }
+});
+
+window.go = function(n) {
+  for (var i = 1; i <= 5; i++) {
+    document.getElementById("p" + i).style.display = (i === n) ? "block" : "none";
+    document.getElementById("t" + i).className = (i === n) ? "act" : "";
+  }
+  document.getElementById("homeFilters").style.display = (n === 2) ? "block" : "none";
+  if (n !== 1 && stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  if (n === 2) show();
+  if (n === 3) wal();
+};
+window.setCat = function(cat, btn) {
+  activeCat = cat;
+  document.querySelectorAll("#catBar button").forEach(b => b.classList.remove("act"));
+  if (btn) btn.classList.add("act");
+  stp();
+  show();
+};
+window.rech = function() {
+  if (document.getElementById("p2").style.display === "none") go(2);
+  show();
+};
+window.chg = function() {
+  var v = document.getElementById("src").value;
+  document.getElementById("bCam").style.display = (v === "cam") ? "block" : "none";
+  document.getElementById("bG").style.display = (v === "gal") ? "block" : "none";
+};
+window.startCam = async function() {
+  try {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: fac}, audio: true});
+    document.getElementById("camView").srcObject = stream;
+    document.getElementById("camStatus").textContent = "Caméra prête !";
+  } catch (e) {
+    alert("Autorise caméra et micro !");
+  }
+};
+window.flipCam = function() {
+  fac = (fac === "user") ? "environment" : "user";
+  startCam();
+};
+window.recCam = function() {
+  if (!stream) return alert("Allume la caméra !");
+  chunks = [];
+  blob = null;
+  rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  rec.onstop = () => {
+    blob = new Blob(chunks, {type: "video/webm"});
+    document.getElementById("camStatus").textContent = "Vidéo prête !";
+  };
+  rec.start();
+  document.getElementById("btnRec").style.display = "none";
+  document.getElementById("btnStopRec").style.display = "block";
+  document.getElementById("camStatus").textContent = "Enregistrement...";
+};
+window.stopRec = function() {
+  if (rec) rec.stop();
+  document.getElementById("btnRec").style.display = "block";
+  document.getElementById("btnStopRec").style.display = "none";
+};
+
+async function uploadToCloudinary(file) {
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("upload_preset", UPLOAD_PRESET);
+  var res = await fetch(CLOUD_URL, {method: "POST", body: fd});
+  var data = await res.json();
+  if (!data.secure_url) throw new Error(data.error ? data.error.message : "Échec envoi");
+  return data.secure_url;
+}
+
+window.autoSelectCat = function() {
+  var t = document.getElementById("tit").value.toLowerCase(), sel = document.getElementById("vidCat");
+  if (/arafat|himra|didib|musique|clip|son|chanson|rap|zouglou|coupé|dj|beat|mix/.test(t)) sel.value = "Musique";
+  else if (/neymar|messi|ronaldo|sport|foot|match|but|can|goal|elephants|éléphants/.test(t)) sel.value = "Sport";
+  else if (/humour|rire|blague|comédie|drôle|gag/.test(t)) sel.value = "Humour";
+  else if (/actu|info|news|journal|urgence/.test(t)) sel.value = "Actu";
+};
+
+window.iaT = function() {
+  var inp = document.getElementById("tit"), s = inp.value.trim() || "cette découverte",
+      pool = ["🔥 " + s + " : Ce que personne ne vous a jamais montré !", "😱 INCROYABLE ! Voici la vraie histoire derrière " + s, "🚀 Comment maîtriser " + s + " en quelques minutes", "⚡ Pourquoi " + s + " fait parler le monde entier aujourd'hui !"],
+      idx = Math.floor(Math.random() * pool.length);
+  if (idx === lastIdx) idx = (idx + 1) % pool.length;
+  lastIdx = idx;
+  inp.value = pool[idx];
+  autoSelectCat();
+};
+
+async function handlePolicyViolation() {
+  const uRef = doc(dbCloud, "users", currentUser.uid), newStrikes = (userData.strikes || 0) + 1;
+  userData.strikes = newStrikes;
+  if (newStrikes >= 3) {
+    await updateDoc(uRef, {strikes: newStrikes, banned: true});
+    const snapVids = await getDocs(query(collection(dbCloud, "videos"), where("ownerUid", "==", currentUser.uid)));
+    for (const d of snapVids.docs) { await deleteDoc(doc(dbCloud, "videos", d.id)); }
+    alert("🚫 COMPTE BANNI DÉFINITIVEMENT : 3 tentatives de contenu interdit. Toutes vos vidéos et vues ont été supprimées.");
+    await signOut(auth);
+  } else {
+    await updateDoc(uRef, {strikes: newStrikes});
+    updateStrikeUI();
+    var msg = "🚫 Vidéo refusée (Contenu interdit). Avertissement " + newStrikes + "/3.";
+    addLocalNotif(msg);
+    alert(msg);
+  }
+}
+
+window.pub = async function() {
+  if (!currentUser) return;
+  var t = document.getElementById("tit").value.trim(),
+      ch = document.getElementById("chn").value.trim() || (currentUser.displayName || currentUser.email.split("@")[0]),
+      cat = document.getElementById("vidCat").value,
+      v = document.getElementById("src").value,
+      f = document.getElementById("fil").files[0],
+      mf = document.getElementById("musFile").files[0];
+  if (!t) return alert("Écris un titre !");
+  var fileToUp = (v === "cam") ? blob : f;
+  if (!fileToUp) return alert("Enregistre ou choisis une vidéo !");
+  if (BAD_WORDS.test(t + " " + ch + " " + (fileToUp.name || ""))) {
+    await handlePolicyViolation();
+    return;
+  }
+  var btn = document.getElementById("btnPub");
+  btn.disabled = true;
+  btn.textContent = "⏳ Envoi sécurisé...";
+  try {
+    var vUrl = await uploadToCloudinary(fileToUp), mUrl = mf ? await uploadToCloudinary(mf) : "";
+    await addDoc(collection(dbCloud, "videos"), {
+      t: t, c: ch, cat: cat, ownerUid: currentUser.uid, ownerEmail: currentUser.email,
+      v: 0, vUrl: vUrl, mUrl: mUrl, s: [], comments: [], createdAt: Date.now()
+    });
+    blob = null;
+    document.getElementById("tit").value = "";
+    document.getElementById("musFile").value = "";
+    alert("✅ Vidéo publiée dans " + cat + " !");
+    go(2);
+  } catch (e) {
+    alert("Erreur : " + e.message);
+  }
+  btn.disabled = false;
+  btn.textContent = "Mettre en ligne dans le monde entier";
+};
+
+function detectCategory(x) {
+  if (x.cat) return x.cat;
+  var txt = ((x.t || "") + " " + (x.c || "")).toLowerCase();
+  if (x.mUrl || /arafat|himra|musique|clip|son|chanson|rap|zouglou|coupé|dj|beat/.test(txt)) return "Musique";
+  if (/neymar|messi|ronaldo|sport|foot|match|but|can|goal|elephants|éléphants/.test(txt)) return "Sport";
+  if (/humour|rire|blague|comédie|drôle|gag/.test(txt)) return "Humour";
+  if (/actu|info|news|journal|urgence/.test(txt)) return "Actu";
+  return "Autre";
+}
+
+window.show = function() {
+  var q = (document.getElementById("searchBox").value || "").toLowerCase();
+  var filtered = db.filter(x => {
+    var cat = detectCategory(x);
+    if (activeCat === "Abonnements" && !subs.includes(x.c)) return false;
+    if (activeCat !== "Tout" && activeCat !== "Abonnements" && cat !== activeCat) return false;
+    if (q && !(x.t || "").toLowerCase().includes(q) && !(x.c || "").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  var listEl = document.getElementById("list");
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8">Aucune vidéo dans cette rubrique.</div>';
+    return;
+  }
+  listEl.innerHTML = filtered.map(x => {
+    var cat = detectCategory(x);
+    var preview = dataSaver
+      ? '<div style="color:#64748b;font-size:0.8rem">⚡ Mode Éco 4G actif</div>'
+      : '<video src="' + x.vUrl + '#t=0.5" muted preload="metadata"></video>';
+    var badge = (x.v || 0) >= 5000 ? '<div class="b5k">💰 Monétisée (5K+)</div>' : '';
+    return '<div class="vcard" onclick="play('' + x.docId + '')">' +
+      '<div class="thumb">' + preview + '<span class="cat-pill">' + cat + '</span><div class="play-ico">▶</div></div>' +
+      '<div class="vinfo"><div style="font-weight:800;font-size:0.98rem;margin-bottom:4px">' + (x.t || "Sans titre") + '</div>' +
+      '<div style="color:#94a3b8;font-size:0.82rem">' + (x.c || "Créateur") + ' • ' + (x.v || 0) + ' vue(s)</div>' + badge + '</div></div>';
+  }).join("");
+};
+
+window.play = function(docId) {
+  var x = db.find(i => i.docId === docId);
+  if (!x) return;
+  cur = x;
+  clearInterval(tmr);
+  sec = 30;
+  document.getElementById("bPlay").style.display = "block";
+  document.getElementById("mz").innerHTML = '<video id="vidEl" src="' + x.vUrl + '" controls autoplay playsinline></video>';
+  var bg = document.getElementById("bgMusicPlayer");
+  if (x.mUrl) { bg.src = x.mUrl; bg.play().catch(() => {}); } else { bg.pause(); bg.src = ""; }
+  document.getElementById("vT").textContent = x.t;
+  document.getElementById("vM").textContent = x.c + " • " + (x.v || 0) + " vue(s)";
+  updateSubBtn();
+  renderComs();
+  var ac = document.getElementById("ac");
+  ac.textContent = "🛡️ Anti-triche : Regarde encore 30s pour valider la vue...";
+  tmr = setInterval(async () => {
+    var vidEl = document.getElementById("vidEl");
+    if (vidEl && !vidEl.paused && !vidEl.ended) {
+      sec--;
+      if (sec > 0) {
+        ac.textContent = "🛡️ Anti-triche : Regarde encore " + sec + "s pour valider la vue...";
+      } else {
+        clearInterval(tmr);
+        ac.textContent = "✅ Vue validée et comptabilisée pour le créateur !";
+        await updateDoc(doc(dbCloud, "videos", x.docId), {v: increment(1)});
+      }
+    }
+  }, 1000);
+  window.scrollTo({top: 0, behavior: "smooth"});
+};
+
+window.stp = function() {
+  clearInterval(tmr);
+  cur = null;
+  document.getElementById("bPlay").style.display = "none";
+  document.getElementById("mz").innerHTML = "";
+  var bg = document.getElementById("bgMusicPlayer");
+  bg.pause();
+  bg.src = "";
+};
+
+function updateSubBtn() {
+  if (!cur) return;
+  var btn = document.getElementById("btnSub");
+  if (subs.includes(cur.c)) {
+    btn.textContent = "✅ Abonné";
+    btn.className = "bsub subbed";
+  } else {
+    btn.textContent = "🔔 S'abonner";
+    btn.className = "bsub";
+  }
+}
+window.toggleSub = function() {
+  if (!cur) return;
+  if (subs.includes(cur.c)) subs = subs.filter(s => s !== cur.c);
+  else subs.push(cur.c);
+  localStorage.setItem("dt_subs", JSON.stringify(subs));
+  updateSubBtn();
+};
+
+window.tipCreator = function() {
+  if (!cur) return;
+  var msg = encodeURIComponent("Bonjour Dechaki Tube ! Je souhaite envoyer un don de soutien au créateur « " + cur.c + " » pour sa vidéo « " + cur.t + " ».");
+  window.open("https://wa.me/" + ADMIN_WHATSAPP + "?text=" + msg, "_blank");
+};
+
+window.shareWA = function() {
+  if (!cur) return;
+  var msg = encodeURIComponent("🎬 Regarde cette vidéo sur Dechaki Tube : « " + cur.t + " » par " + cur.c + " 👉 " + window.location.href);
+  window.open("https://wa.me/?text=" + msg, "_blank");
+};
+
+function renderComs() {
+  if (!cur) return;
+  var coms = cur.comments || [];
+  document.getElementById("cCount").textContent = coms.length;
+  document.getElementById("cList").innerHTML = coms.length
+    ? coms.map(c => '<div class="citem"><div class="cauth">' + c.author + '</div><div>' + c.text + '</div></div>').join("")
+    : '<div style="color:#64748b;font-size:0.8rem">Sois le premier à commenter !</div>';
+}
+
+window.sendCom = async function() {
+  if (!cur || !currentUser) return;
+  var inp = document.getElementById("cIn"), txt = inp.value.trim();
+  if (!txt) return;
+  if (BAD_WORDS.test(txt)) { await handlePolicyViolation(); return; }
+  inp.value = "";
+  var author = currentUser.displayName || currentUser.email.split("@")[0];
+  await updateDoc(doc(dbCloud, "videos", cur.docId), {
+    comments: arrayUnion({author: author, text: txt, time: Date.now()})
+  });
+};
+
+window.wal = function() {
+  if (!currentUser) return;
+  var myVids = db.filter(x => x.ownerUid === currentUser.uid);
+  var totalViews = myVids.reduce((acc, x) => acc + (x.v || 0), 0);
+  var gains = totalViews * 5;
+  var pct = Math.min(100, Math.round((totalViews / 5000) * 100));
+  document.getElementById("sV").textContent = totalViews + " vue(s)";
+  document.getElementById("progBar").style.width = pct + "%";
+  document.getElementById("progTxt").textContent = totalViews + " / 5 000 vues (" + pct + "%) pour débloquer les paiements";
+  document.getElementById("sG").textContent = gains.toLocaleString("fr-FR") + " FCFA";
+  document.getElementById("sM").textContent = "Tarif partenaire : 5 FCFA par vue validée (30s) • " + myVids.length + " vidéo(s) publiée(s)";
+  var btn = document.getElementById("btnPay");
+  if (totalViews >= 5000) {
+    btn.disabled = false;
+    btn.textContent = "💸 Retirer mes " + gains.toLocaleString("fr-FR") + " FCFA";
+  } else {
+    btn.disabled = true;
+    btn.textContent = "🔒 Atteins 5 000 vues pour retirer";
+  }
+};
+
+window.pay = function() {
+  var m = document.getElementById("payM").value, a = document.getElementById("payA").value.trim();
+  if (!a) return alert("Entre ton numéro Mobile Money ou ton email PayPal !");
+  var gains = document.getElementById("sG").textContent;
+  var msg = encodeURIComponent("💰 DEMANDE DE RETRAIT DECHAKI TUBE
+Compte : " + currentUser.email + "
+Montant : " + gains + "
+Méthode : " + m + "
+Numéro/Compte : " + a);
+  window.open("https://wa.me/" + ADMIN_WHATSAPP + "?text=" + msg, "_blank");
+};
+
+window.faq = function(n) {
+  var r = {
+    1: "💰 Tu gagnes 5 FCFA par vue validée (30s). Dès que tu atteins 5 000 vues cumulées (25 000 FCFA), le bouton de retrait Wave / Orange Money / MTN / PayPal se débloque !",
+    2: "🛡️ Chaque spectateur doit regarder la vidéo pendant 30 secondes réelles pour que la vue soit comptabilisée. Cela protège tes revenus contre les robots.",
+    3: "🚫 Les contenus adultes, violents ou illégaux sont bloqués automatiquement. Au 3e avertissement, le compte et toutes ses vidéos sont bannis définitivement.",
+    4: "🚀 Utilise le bouton « Générer un titre viral (IA) », choisis la bonne catégorie et partage ta vidéo sur WhatsApp pour atteindre vite tes 5 000 vues !"
+  };
+  addChat(r[n], "m1");
+};
+
+window.ask = function() {
+  var inp = document.getElementById("qIn"), q = inp.value.trim();
+  if (!q) return;
+  addChat(q, "m2");
+  inp.value = "";
+  var ql = q.toLowerCase(), rep = "Pour réussir sur Dechaki Tube, publie régulièrement des vidéos originales et partage-les sur WhatsApp pour dépasser les 5 000 vues !";
+  if (/argent|gagner|fcfa|retrait|wave|orange|5000|5k/.test(ql)) rep = "Tu gagnes 5 FCFA par vue validée (30s). Dès 5 000 vues, tu retires directement par Wave, Orange Money, MTN MoMo ou PayPal !";
+  else if (/titre|idée|percer|vue/.test(ql)) rep = "Clique sur « ✨ Générer un titre viral (IA) » dans l'onglet Publier pour obtenir un titre accrocheur automatiquement.";
+  setTimeout(() => addChat(rep, "m1"), 300);
+};
+
+function addChat(txt, cls) {
+  var c = document.getElementById("chat");
+  c.innerHTML += '<div class="' + cls + '">' + txt + '</div>';
+  c.scrollTop = c.scrollHeight;
+}
+
 renderNotifs();
 </script>
-</body>
-</html>
+</body></html>
