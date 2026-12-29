@@ -1,23 +1,467 @@
-{
-  "name": "Dechaki Tube",
-  "short_name": "DechakiTube",
-  "description": "Plateforme vidéo et IA Dechaki Tube.",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0f0f0f",
-  "theme_color": "#ff0000",
-  "icons": [
-    {
-      "src": "192et192 (1).png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dechaki Tube</title>
+<style>
+body{background:#0b0f19;color:#fff;font-family:system-ui,sans-serif;margin:0;padding-bottom:75px}
+header{background:#121827;padding:12px;border-bottom:2px solid #e53935;position:sticky;top:0;z-index:50}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto 10px auto}
+.logo{font-size:1.2rem;font-weight:800;cursor:pointer}
+.red{background:#e53935;padding:2px 8px;border-radius:6px}
+.search-wrap{max-width:520px;margin:0 auto 10px auto}
+.search-wrap input{width:100%;padding:11px 16px;border-radius:24px;border:1px solid #2a3352;background:#0b0f19;color:#fff;font-size:0.95rem;outline:none;box-sizing:border-box}
+.nav{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.nav button{background:#1a2236;color:#fff;border:1px solid #2a3352;padding:7px 12px;border-radius:20px;font-weight:600;font-size:0.8rem;cursor:pointer}
+.nav button.act{background:#e53935;border-color:#e53935}
+main{max-width:520px;margin:16px auto;padding:0 12px}
+.card{background:#141b2d;border:1px solid #252f4a;border-radius:16px;padding:16px;margin-bottom:14px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #252f4a;background:#0b0f19;color:#fff;margin-bottom:10px;box-sizing:border-box}
+.bia{width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#9333ea,#7c3aed);color:#fff;font-weight:700;margin-bottom:10px;cursor:pointer}
+.brd{width:100%;padding:13px;border-radius:10px;border:none;background:#e53935;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.bgrn{width:100%;padding:12px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:700;margin-bottom:10px;cursor:pointer}
+.tag{font-size:0.78rem;color:#38bdf8;background:#38bdf818;padding:7px 10px;border-radius:8px;margin-bottom:10px}
+video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bottom:8px}
+.vcard{background:#141b2d;border:1px solid #252f4a;border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer}
+.thumb{width:100%;height:195px;background:#000;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.thumb video{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;margin:0;border-radius:0;pointer-events:none}
+.play-ico{background:rgba(229,57,53,0.9);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;position:relative;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,0.6)}
+.vinfo{padding:12px}
+.b5k{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:6px;font-size:0.76rem;font-weight:700;background:#00e67618;color:#00e676;border:1px solid #00e676}
+.chat{background:#0b0f19;border:1px solid #252f4a;border-radius:10px;padding:10px;max-height:240px;overflow-y:auto;margin-bottom:10px;font-size:0.88rem;line-height:1.45}
+.m1{background:#1e2640;padding:9px 11px;border-radius:10px;margin-bottom:8px;border-left:3px solid #8b5cf6}
+.m2{background:#2a1f3d;padding:9px 11px;border-radius:10px;margin-bottom:8px;text-align:right}
+.cbox{margin-top:12px;padding-top:12px;border-top:1px solid #252f4a}
+.citem{background:#0b0f19;padding:9px 11px;border-radius:10px;margin-bottom:8px;border:1px solid #1e293b;font-size:0.85rem}
+.cauth{color:#38bdf8;font-weight:700;font-size:0.78rem;margin-bottom:3px}
+body {
+  padding-top: 75px !important;
+  padding-bottom: 85px !important;
+  background: radial-gradient(circle at top, #131c31 0%, #0b0f19 100%) !important;
 }
+
+/* Barre de navigation fixée en bas comme sur YouTube / TikTok */
+.nav {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+  backdrop-filter: blur(12px) !important;
+  border-top: 1px solid rgba(56, 189, 248, 0.25) !important;
+  padding: 10px 8px !important;
+  display: flex !important;
+  justify-content: space-around !important;
+  z-index: 9998 !important;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6) !important;
+}
+
+.nav button {
+  border-radius: 12px !important;
+  padding: 8px 12px !important;
+  font-weight: 700 !important;
+  transition: transform 0.15s ease !important;
+}
+
+/* Bouton Gains 5K doré */
+#t3 {
+  border: 1px solid #f59e0b !important;
+  color: #fbbf24 !important;
+  background: rgba(245, 158, 11, 0.12) !important;
+}
+
+/* Cartes vidéo modernes avec relief et ombre */
+.card {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden !important;
+}
+
+/* Bouton de lecture rouge lumineux */
+.play-ico {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.85) !important;
+}
+     
+     </style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ef4444">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/jpeg" href="image_788943a4.jpg">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+</head>
+<body><header>
+  <div class="top"><div class="logo" onclick="go(2)">Dechaki <span class="red">Tube</span></div><span id="cloudState" style="font-size:0.75rem;color:#00e676;font-weight:700">🌍 Cloud Mondial</span></div>
+  <div class="search-wrap"><input type="text" id="searchBox" placeholder="🔍 Rechercher une vidéo ou une chaîne..." oninput="rech()"></div>
+  <div class="nav">
+    <button id="t2" class="act" onclick="go(2)">🎬 Accueil</button>
+    <button id="t1" onclick="go(1)">+ Publier</button>
+    <button id="t3" onclick="go(3)">💰 Gains 5K</button>
+    <button id="t4" onclick="go(4)">🤖 IA</button>
+    <button id="t5" onclick="go(5)">👤 Compte</button>
+  </div>
+</header>
+<main>
+<div id="p2">
+  <div id="bPlay" class="card" style="display:none">
+    <div id="mz"></div><audio id="bgMusicPlayer"></audio>
+    <h4 id="vT" style="margin:6px 0 3px 0;font-size:1.05rem"></h4>
+    <div id="vM" style="color:#94a3b8;font-size:0.85rem;margin-bottom:8px"></div>
+    <div id="ac" class="tag"></div>
+    <button class="brd" onclick="stp()">Fermer le lecteur</button>
+    <div class="cbox">
+      <h4 style="margin:0 0 8px 0;font-size:0.95rem">💬 Commentaires (<span id="cCount">0</span>)</h4>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <input type="text" id="cIn" style="margin:0" placeholder="Ajouter un commentaire public...">
+        <button class="bia" style="width:auto;margin:0;padding:0 14px" onclick="sendCom()">Envoyer</button>
+      </div>
+      <div id="cList" style="max-height:220px;overflow-y:auto"></div>
+    </div>
+  </div>
+  <div id="list"><div class="card" style="text-align:center;color:#94a3b8">⏳ Connexion au Cloud mondial...</div></div>
+</div>
+<div id="p1" class="card" style="display:none">
+  <h3>Studio Caméra & Publication Mondiale</h3>
+  <div id="pubUserWarn" class="tag">🔒 Connecte-toi avec ton email pour publier sous ton compte vérifié.</div>
+  <input type="text" id="tit" placeholder="Sujet ou titre de ta vidéo">
+  <button class="bia" onclick="iaT()">✨ Générer un titre viral (IA)</button>
+  <input type="text" id="chn" placeholder="Nom de ta chaîne créateur">
+  <select id="src" onchange="chg()"><option value="cam">🎥 Tourner avec l'appareil photo</option><option value="gal">📱 Vidéo depuis ma galerie</option></select>
+  <div id="bCam">
+    <video id="camView" autoplay muted playsinline style="height:210px;background:#000"></video>
+    <div style="display:flex;gap:6px;margin-bottom:10px"><button class="bia" style="margin:0" onclick="startCam()">📷 Allumer Caméra</button><button class="bia" style="margin:0;background:#334155" onclick="flipCam()">🔄 Tourner Caméra</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:10px"><button class="bgrn" id="btnRec" style="margin:0" onclick="recCam()">⏺ Filmer</button><button class="brd" id="btnStopRec" style="margin:0;display:none" onclick="stopRec()">⏹ Arrêter</button></div>
+    <div id="camStatus" style="font-size:0.8rem;color:#00e676;margin-bottom:8px"></div>
+  </div>
+  <div id="bG" style="display:none"><input type="file" id="fil" accept="video/*"></div>
+  <label style="font-size:0.8rem;color:#94a3b8;display:block;margin-bottom:4px">🎵 Musique synchronisée avec la vidéo (Optionnel) :</label>
+  <input type="file" id="musFile" accept="audio/*">
+  <div class="tag">🛡️ Anti-Triche strict : 1 compte email = 1 vue unique après 60 secondes</div>
+  <button class="brd" id="btnPub" onclick="pub()">Mettre en ligne dans le monde entier</button>
+</div>
+<div id="p3" class="card" style="display:none"><h3>Portefeuille Créateur (Seuil 5 000 vues)</h3><div style="background:#0b0f19;padding:14px;border-radius:10px;border:1px solid #252f4a;margin-bottom:12px"><div>Vues mondiales : <strong id="sV">0</strong></div><div style="font-size:1.6rem;font-weight:800;color:#00e676;margin:6px 0" id="sG">0 FCFA</div><div id="sM" style="font-size:0.82rem;color:#94a3b8"></div></div>
+<select id="payM"><option>Wave</option><option>Orange Money</option><option>MTN MoMo</option><option>PayPal</option></select><input type="text" id="payA" placeholder="Numéro Mobile Money ou Email PayPal"><button class="brd" onclick="pay()">Demander le retrait</button></div>
+<div id="p4" class="card" style="display:none">
+  <h3 style="margin:0 0 6px 0">🤖 Intelligence Artificielle Dechaki Tube</h3>
+  <div id="iaLockBox" class="tag">🔒 Connecte-toi dans l'onglet 👤 Compte pour discuter avec l'IA Dechaki !</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="bia" style="width:auto;padding:6px 10px;font-size:0.8rem" onclick="faq(1)">💰 Tarifs 5k</button><button class="bia" style="width:auto;padding:6px 10px;font-size:0.8rem" onclick="faq(2)">🛡️ Règle 60s</button><button class="bia" style="width:auto;padding:6px 10px;font-size:0.8rem" onclick="faq(3)">📲 Retraits</button><button class="bia" style="width:auto;padding:6px 10px;font-size:0.8rem" onclick="faq(4)">🚀 Conseils</button></div>
+  <div class="chat" id="chat"><div class="m1">Bonjour ! Connecte-toi avec ton email pour discuter avec l'intelligence artificielle de <b>Dechaki Tube</b>.</div></div>
+  <div style="display:flex;gap:6px"><input type="text" id="qIn" style="margin:0" placeholder="Discute avec l'IA Dechaki..."><button class="bia" style="width:auto;margin:0;padding:0 14px" onclick="ask()">OK</button></div>
+</div>
+<div id="p5" class="card" style="display:none">
+  <h3>👤 Espace Utilisateur Sécurisé</h3>
+  <div id="authLogged" style="display:none">
+    <div class="tag" id="userBadge">Connecté</div>
+    <button class="brd" onclick="logoutEmail()">Se déconnecter</button>
+  </div>
+  <div id="authForm">
+    <p style="font-size:0.85rem;color:#94a3b8;margin-top:0">Inscris-toi ou connecte-toi avec ton email pour protéger ton compte créateur, commenter les vidéos, utiliser l'IA et valider tes vues.</p>
+    <input type="email" id="authEmail" placeholder="Ton adresse email (ex: nom@gmail.com)">
+    <input type="password" id="authPass" placeholder="Mot de passe (6 caractères minimum)">
+    <button class="bgrn" onclick="loginEmail()">🔑 Se connecter</button>
+    <button class="bia" onclick="registerEmail()">✨ Créer un nouveau compte</button>
+  </div>
+</div>
+</main>
+<script type="module">
+const gBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+const { initializeApp } = await import(gBase + "firebase-app.js");
+const { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, arrayUnion, increment, query, orderBy } = await import(gBase + "firebase-firestore.js");
+const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(gBase + "firebase-auth.js");
+
+const CLOUD_NAME = "riscbaqj";
+const UPLOAD_PRESET = "mckf7ckm";
+const CLOUD_URL = "https://api.cloudinary." + "com/v1_1/" + CLOUD_NAME + "/auto/upload";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBlpZWMRMsb43LalcLEoVRXOsH7t0IKQl4",
+  authDomain: "dechaki-tube.firebaseapp." + "com",
+  projectId: "dechaki-tube",
+  storageBucket: "dechaki-tube.firebasestorage.app",
+  messagingSenderId: "89621653557",
+  appId: "1:89621653557:web:5c2c7aa9f31ab40b11697c"
+};
+
+const app = initializeApp(firebaseConfig);
+const dbCloud = getFirestore(app);
+const auth = getAuth(app);
+
+var currentUser = null;
+var db=[],cur=null,tmr=null,sec=60,stream=null,rec=null,chunks=[],blob=null,fac="user",lastIdx=-1;
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  if (user) {
+    document.getElementById("t5").textContent = "✅ " + user.email.split("@")[0];
+    document.getElementById("authLogged").style.display = "block";
+    document.getElementById("authForm").style.display = "none";
+    document.getElementById("userBadge").textContent = "✅ Connecté : " + user.email;
+    document.getElementById("pubUserWarn").textContent = "✅ Publication vérifiée sous : " + user.email;
+    document.getElementById("iaLockBox").textContent = "🟢 IA Déverrouillée pour " + user.email;
+  } else {
+    document.getElementById("t5").textContent = "👤 Compte";
+    document.getElementById("authLogged").style.display = "none";
+    document.getElementById("authForm").style.display = "block";
+    document.getElementById("pubUserWarn").textContent = "🔒 Connecte-toi dans l'onglet Compte pour publier !";
+    document.getElementById("iaLockBox").textContent = "🔒 Connecte-toi dans l'onglet 👤 Compte pour discuter avec l'IA Dechaki !";
+  }
+});
+
+window.registerEmail = async function() {
+  var em = document.getElementById("authEmail").value.trim();
+  var pw = document.getElementById("authPass").value.trim();
+  if (!em || pw.length < 6) return alert("Entre un email valide et un mot de passe d'au moins 6 caractères !");
+  try {
+    await createUserWithEmailAndPassword(auth, em, pw);
+    alert("🎉 Compte créé et connecté avec succès !");
+    go(2);
+  } catch (e) { alert("Erreur inscription : " + e.message); }
+};
+
+window.loginEmail = async function() {
+  var em = document.getElementById("authEmail").value.trim();
+  var pw = document.getElementById("authPass").value.trim();
+  if (!em || !pw) return alert("Remplis ton email et ton mot de passe !");
+  try {
+    await signInWithEmailAndPassword(auth, em, pw);
+    alert("✅ Connexion réussie !");
+    go(2);
+  } catch (e) { alert("Erreur connexion : " + e.message); }
+};
+
+window.logoutEmail = async function() {
+  await signOut(auth);
+  alert("Déconnecté.");
+};
+
+onSnapshot(query(collection(dbCloud,"videos"),orderBy("createdAt","desc")), (snap)=>{
+  db = snap.docs.map(d => ({docId:d.id, ...d.data()}));
+  document.getElementById("cloudState").textContent = "🟢 En direct ("+db.length+" vidéos)";
+  show(); wal();
+  if (cur) {
+    var updated = db.find(function(i){ return i.docId === cur.docId; });
+    if (updated) { cur = updated; renderComs(); }
+  }
+}, (err)=>{
+  document.getElementById("cloudState").textContent = "🟡 Erreur Firestore : " + err.message;
+});
+
+window.go = function(n){for(var i=1;i<=5;i++){document.getElementById("p"+i).style.display=(i===n)?"block":"none";document.getElementById("t"+i).className=(i===n)?"act":""}if(n!==1&&stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;}if(n===2)show();if(n===3)wal()};
+window.rech = function(){if(document.getElementById("p2").style.display==="none")go(2);show()};
+window.chg = function(){var v=document.getElementById("src").value;document.getElementById("bCam").style.display=(v==="cam")?"block":"none";document.getElementById("bG").style.display=(v==="gal")?"block":"none";};
+window.startCam = async function(){try{if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:fac},audio:true});document.getElementById("camView").srcObject=stream;document.getElementById("camStatus").textContent="Caméra prête !";}catch(e){alert("Autorise caméra et micro !");}};
+window.flipCam = function(){fac=(fac==="user")?"environment":"user";startCam();};
+window.recCam = function(){if(!stream)return alert("Allume la caméra !");chunks=[];blob=null;rec=new MediaRecorder(stream);rec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data)};rec.onstop=function(){blob=new Blob(chunks,{type:"video/webm"});document.getElementById("camStatus").textContent="Vidéo prête !";};rec.start();document.getElementById("btnRec").style.display="none";document.getElementById("btnStopRec").style.display="block";document.getElementById("camStatus").textContent="Enregistrement...";};
+window.stopRec = function(){if(rec)rec.stop();document.getElementById("btnRec").style.display="block";document.getElementById("btnStopRec").style.display="none";};
+async function uploadToCloudinary(file){
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("upload_preset", UPLOAD_PRESET);
+  var res = await fetch(CLOUD_URL, { method: "POST", body: fd });
+  var data = await res.json();
+  if(!data.secure_url) throw new Error(data.error ? data.error.message : "Upload failed");
+  return data.secure_url;
+}
+
+window.iaT = function(){
+  var inp=document.getElementById("tit"),raw=inp.value.trim();
+  var clean=raw.replace(/^(😱|🔥|🚀|⚡|🎬|💡|✨|🎵|⚽|💰)\s*/g,"").replace(/^(INCROYABLE : |La vérité sur |Comment réussir |Le secret derrière |Pourquoi tout le monde parle de |Ce qu'il faut savoir sur )/i,"").replace(/(\s*!|\s*\(À voir.*\)|\s*en 2026.*|\s*étape par étape)$/i,"").trim();
+  var s=clean||"cette découverte",lo=s.toLowerCase();
+  var pool=[
+    "🔥 "+s.charAt(0).toUpperCase()+s.slice(1)+" : Ce que personne ne vous a jamais montré !",
+    "😱 INCROYABLE ! Voici la vraie histoire derrière "+s,
+    "🚀 Comment maîtriser "+s+" en quelques minutes (Guide complet)",
+    "⚡ Pourquoi "+s+" fait parler le monde entier aujourd'hui !",
+    "💡 5 secrets cachés sur "+s+" que vous devez absolument voir",
+    "🎬 "+s.charAt(0).toUpperCase()+s.slice(1)+" — La démonstration qui choque tout le monde !"
+  ];
+  if(lo.indexOf("musique")!==-1||lo.indexOf("son")!==-1||lo.indexOf("clip")!==-1)pool.push("🎵 EXCLUSIF : Écoutez "+s+" (Clip officiel HD)");
+  var idx=Math.floor(Math.random()*pool.length);if(idx===lastIdx)idx=(idx+1)%pool.length;lastIdx=idx;inp.value=pool[idx];
+};
+
+window.pub = async function(){
+  if(!currentUser){ alert("Connecte-toi d'abord avec ton email dans l'onglet 👤 Compte !"); return go(5); }
+  var t=document.getElementById("tit").value.trim(),ch=document.getElementById("chn").value.trim()||currentUser.email.split("@")[0],v=document.getElementById("src").value,f=document.getElementById("fil").files[0],mf=document.getElementById("musFile").files[0];
+  if(!t)return alert("Écris un titre !");
+  var fileToUp = (v==="cam") ? blob : f;
+  if(!fileToUp)return alert("Enregistre ou choisis une vidéo !");
+  var btn=document.getElementById("btnPub");btn.disabled=true;btn.textContent="⏳ Envoi vers Cloudinary en cours...";
+  try{
+    var vUrl = await uploadToCloudinary(fileToUp);
+    var mUrl = "";
+    if(mf) mUrl = await uploadToCloudinary(mf);
+    await addDoc(collection(dbCloud,"videos"),{t:t,c:ch,ownerUid:currentUser.uid,ownerEmail:currentUser.email,v:0,vUrl:vUrl,mUrl:mUrl,s:[],comments:[],createdAt:Date.now()});
+    blob=null;document.getElementById("tit").value="";document.getElementById("musFile").value="";
+    alert("✅ Vidéo publiée dans le monde entier !");go(2);
+  }catch(e){alert("Erreur envoi : "+e.message);}
+  btn.disabled=false;btn.textContent="Mettre en ligne dans le monde entier";
+};
+
+function show(){
+  var q=(document.getElementById("searchBox").value||"").toLowerCase().trim(),h="";
+  var flt=db.filter(function(x){return (x.t||"").toLowerCase().indexOf(q)!==-1||(x.c||"").toLowerCase().indexOf(q)!==-1});
+  if(flt.length===0)h='<div class="card" style="text-align:center;color:#94a3b8">Aucune vidéo publiée pour le moment.</div>';
+  for(var i=0;i<flt.length;i++){
+    var x=flt[i],ok=(x.v||0)>=5000,nbCom=(x.comments||[]).length;
+    h+='<div class="vcard" onclick="play(\''+x.docId+'\')"><div class="thumb"><video src="'+x.vUrl+'#t=0.5" preload="metadata" muted playsinline></video><div class="play-ico">▶</div></div><div class="vinfo"><b>'+x.t+'</b><div style="color:#94a3b8;font-size:0.85rem;margin-top:3px">'+x.c+' • '+(x.v||0)+' vue(s) • 💬 '+nbCom+(x.mUrl?' • 🎵 Musique':'')+'</div><span class="b5k">'+(ok?"Monétisée (5K+)":(x.v||0)+" / 5 000 vues")+'</span></div></div>';
+  }
+  document.getElementById("list").innerHTML=h;
+}
+
+function renderComs(){
+  if(!cur)return;
+  var list=cur.comments||[];
+  document.getElementById("cCount").textContent=list.length;
+  var h="";
+  if(list.length===0)h='<div style="color:#94a3b8;font-size:0.82rem">Aucun commentaire. Sois le premier à commenter !</div>';
+  for(var i=list.length-1;i>=0;i--){
+    var cm=list[i];
+    h+='<div class="citem"><div class="cauth">👤 '+(cm.user||"Membre")+'</div><div>'+(cm.text||"")+'</div></div>';
+  }
+  document.getElementById("cList").innerHTML=h;
+}
+
+window.sendCom = async function(){
+  if(!cur)return;
+  if(!currentUser){ alert("🔒 Connecte-toi avec ton email dans l'onglet 👤 Compte pour commenter !"); return go(5); }
+  var inp=document.getElementById("cIn"),txt=inp.value.trim();
+  if(!txt)return;
+  inp.value="";
+  try{
+    await updateDoc(doc(dbCloud,"videos",cur.docId),{
+      comments: arrayUnion({user: currentUser.email.split("@")[0], text: txt, at: Date.now()})
+    });
+  }catch(e){ alert("Erreur commentaire : " + e.message); }
+};
+
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
+window.play = function(docId){
+  var x=db.find(function(i){return i.docId===docId});if(!x)return;cur=x;clearInterval(tmr);
+  var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";aud.currentTime=0;
+  document.getElementById("bPlay").style.display="block";document.getElementById("vT").textContent=x.t;document.getElementById("vM").textContent=x.c+" • "+(x.v||0)+" vue(s) vérifiée(s)";
+  renderComs();
+  if(x.mUrl)aud.src=x.mUrl;
+  var mz=document.getElementById("mz");
+  mz.innerHTML='<video id="activeVid" src="'+x.vUrl+'" controls playsinline autoplay></video>';
+  var vEl=document.getElementById("activeVid");
+  vEl.onplay=function(){if(x.mUrl&&aud.src)aud.play().catch(function(){});};
+  vEl.onpause=function(){aud.pause();};
+  vEl.onended=function(){aud.pause();aud.currentTime=0;};
+  var ac=document.getElementById("ac"),seen=x.s||[];
+  if(!currentUser){ ac.textContent="🔒 Connecte-toi (onglet Compte) pour valider ta vue de 60s !"; }
+  else if(seen.indexOf(currentUser.uid)!==-1){ ac.textContent="🛡️ Vue déjà comptée sur ton compte email (Anti-triche)"; }
+  else{sec=60;ac.textContent="⏳ Anti-triche (60s) : reste "+fmt(sec)+" de lecture active...";tmr=setInterval(async function(){var vEl=document.getElementById("activeVid");if(vEl&&!vEl.paused&&!vEl.ended){sec--;if(sec>0)ac.textContent="⏳ Anti-triche (60s) : reste "+fmt(sec)+" de lecture active...";else{clearInterval(tmr);try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});ac.textContent="✅ Vue mondiale de 60s validée (+1) !";}catch(e){}}}} ,1000);}
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+window.stp = function(){clearInterval(tmr);cur=null;var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";document.getElementById("mz").innerHTML="";document.getElementById("bPlay").style.display="none";};
+function wal(){var tot=0,eli=0;for(var i=0;i<db.length;i++){if(currentUser && db[i].ownerUid && db[i].ownerUid!==currentUser.uid)continue;var v=db[i].v||0;tot+=v;if(v>=5000)eli+=v}var g=Math.floor((eli/1000)*500);document.getElementById("sV").textContent=tot+" vue(s)";document.getElementById("sG").textContent=g+" FCFA";document.getElementById("sM").textContent=eli>0?"500 FCFA / 1 000 vues actifs":"Atteins 5 000 vues réelles sur tes vidéos pour débloquer les gains.";}
+window.pay = function(){if(!currentUser)return go(5);var g=parseInt(document.getElementById("sG").textContent),a=document.getElementById("payA").value.trim();if(g<=0)return alert("Il faut au moins 5 000 vues réelles.");if(!a)return alert("Entre ton numéro Wave/MoMo ou email PayPal !");alert("Retrait de "+g+" FCFA envoyé vers "+document.getElementById("payM").value+" ("+a+").");};
+window.faq = function(n){
+  if(!currentUser){ alert("🔒 Connecte-toi d'abord avec ton email dans l'onglet 👤 Compte pour parler avec l'IA !"); return go(5); }
+  var q=["","Tarifs 5k ?","Règle 60s ?","Retraits ?","Conseils ?"][n],r=["","💰 500 FCFA par 1 000 vues dès 5 000 vues réelles (2 500 FCFA à 5 000 vues).","🛡️ Chaque visiteur connecté doit regarder 60 secondes réelles pour valider 1 vue unique.","📲 Wave, Orange Money, MTN MoMo ou PayPal dans Gains 5K.","🚀 Utilise le bouton IA pour ton titre, filme avec musique et partage ton lien !"][n];add(q,r);
+};
+function smartDechakiAI(q){
+  var lo=q.toLowerCase().trim();
+  if(/^(salut|bonjour|bonsoir|coucou|hello|hi|yo|salam)/.test(lo))return "👋 Salut "+currentUser.email.split("@")[0]+" ! Bienvenue sur <b>Dechaki Tube</b>. Comment puis-je t'aider ?";
+  if(lo.indexOf("combien")!==-1||lo.indexOf("gagn")!==-1||lo.indexOf("tarif")!==-1)return "💰 Dès 5 000 vues uniques de 60s, tu gagnes 500 FCFA par 1 000 vues (soit 2 500 FCFA à 5 000 vues).";
+  if(lo.indexOf("retir")!==-1||lo.indexOf("wave")!==-1||lo.indexOf("orange")!==-1||lo.indexOf("momo")!==-1||lo.indexOf("paypal")!==-1)return "📲 Va dans Gains 5K, choisis Wave, Orange Money, MTN MoMo ou PayPal et valide ton retrait.";
+  return "🤖 Sur Dechaki Tube, filme avec caméra + musique, atteins 5 000 vues de 60s et retire tes gains !";
+}
+window.ask = function(){
+  if(!currentUser){ alert("🔒 Connecte-toi d'abord avec ton email dans l'onglet 👤 Compte pour discuter avec l'IA !"); return go(5); }
+  var inp=document.getElementById("qIn"),q=inp.value.trim();if(!q)return;inp.value="";add(q,smartDechakiAI(q));
+};
+function add(q,r){var ch=document.getElementById("chat");ch.innerHTML+='<div class="m2">'+q+'</div><div class="m1">'+r+'</div>';ch.scrollTop=ch.scrollHeight}
+</script><script data-cfasync="false" src="https://bicea.org/14/000834d11b84e079e9e1275b5b7ab3b7"></script></body></html>
+<script>
+setInterval(function(){
+  document.querySelectorAll('.card').forEach(function(c){
+    if(!c.querySelector('.wa-btn') && c.querySelector('video')){
+      var t = (c.querySelector('h3, b, strong') || {innerText: 'Regarde cette vidéo sur Dechaki Tube !'}).innerText;
+      var msg = encodeURIComponent(t + ' 🔥👉 ' + window.location.href);
+      var a = document.createElement('a');
+      a.className = 'wa-btn';
+      a.href = 'https://api.whats_app.com/send?text='.replace('_', '') + msg;
+      a.target = '_blank';
+      a.innerHTML = '📲 Partager sur WhatsApp';
+      a.style.cssText = 'display:block;margin-top:10px;padding:10px;background:#25D366;color:#fff;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none;font-size:0.9rem;';
+      c.appendChild(a);
+    }
+  });
+}, 1000);
+</script><div id="gains-section" style="display:none;padding:16px 16px 110px 16px;color:#fff;font-family:sans-serif">
+  <h2 style="color:#facc15;margin-bottom:8px">💰 Programme Partenaire Dechaki Tube</h2>
+  <p style="font-size:14px;color:#cbd5e1;margin-bottom:16px">Monétisez vos vidéos grâce aux revenus publicitaires de la plateforme.</p>
+  <div style="background:#1e293b;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #334155">
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+      <span>Étape 1 : Débloquer la monétisation</span>
+      <span id="vues-statut" style="color:#4ade80;font-weight:bold">0 / 5 000 vues</span>
+    </div>
+    <div style="background:#0f172a;height:10px;border-radius:5px;overflow:hidden">
+      <div id="barre-vues" style="background:#22c55e;width:2%;height:100%"></div>
+    </div>
+    <p style="font-size:12px;color:#94a3b8;margin-top:8px">🛡️ Anti-triche : 1 compte = 1 vue validée après 60 secondes de visionnage.</p>
+  </div>
+  <div style="background:#1e293b;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #334155">
+    <div style="font-size:13px;color:#94a3b8">Solde disponible</div>
+    <div id="solde-fcfa" style="font-size:26px;font-weight:bold;color:#facc15;margin:4px 0">0 FCFA</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px">Tarif : <strong>300 FCFA / 1 000 vues</strong> après activation • Retrait min. : <strong>2 000 FCFA</strong></div>
+    <select id="moyen-paiement" onchange="changerPlaceholder()" style="width:100%;padding:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;margin-bottom:10px">
+      <option value="Wave">Wave (Côte d'Ivoire)</option>
+      <option value="Orange Money">Orange Money</option>
+      <option value="MTN MoMo">MTN MoMo</option>
+      <option value="PayPal">PayPal (International / Étranger)</option>
+    </select>
+    <input id="numero-paiement" type="text" placeholder="Numéro Mobile Money (ex: 0700000000)" style="width:100%;padding:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;margin-bottom:10px;box-sizing:border-box" />
+    <button onclick="demanderRetrait()" style="width:100%;padding:12px;background:#eab308;color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer">Demander un retrait (Payé le 20 du mois)</button>
+    <p id="message-retrait" style="font-size:12px;color:#f87171;margin-top:8px"></p>
+  </div>
+</div>
+<script><script>
+setInterval(function() {
+  var pub = document.querySelector('#publier-section, [id*="pub"], [class*="studio"]');
+  var isPub = pub && pub.offsetParent !== null;
+
+  // 1. Cacher les catégories sur Publier et les montrer à l'Accueil
+  var catBar = document.querySelector('#cat-bar, .cat-bar, .categories, .tabs');
+  if (catBar) catBar.style.display = isPub ? 'none' : 'flex';
+
+  // 2. Enlever S'abonner de Publier et le mettre sur chaque vidéo
+  document.querySelectorAll('button').forEach(function(b) {
+    if (b.innerText && b.innerText.indexOf("abonner") !== -1 && !b.closest('.card')) {
+      b.remove();
+    }
+  });
+
+  document.querySelectorAll('.card').forEach(function(card) {
+    if (!card.querySelector('.dt-sub')) {
+      var btn = document.createElement('button');
+      btn.className = 'dt-sub';
+      btn.innerText = "S'abonner";
+      btn.style.cssText = "background:#fff;color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:12px;margin-top:8px;";
+      btn.onclick = function() {
+        var ok = btn.innerText.indexOf("Abonné") !== -1;
+        btn.innerText = ok ? "S'abonner" : "✓ Abonné";
+        btn.style.background = ok ? "#fff" : "#334155";
+        btn.style.color = ok ? "#000" : "#fff";
+      };
+      card.appendChild(btn);
+    }
+  });
+
+  // 3. Compter toutes les vues pour l'onglet Gains 5K
+  var total = 0;
+  document.querySelectorAll('.card').forEach(function(c) {
+    var m = (c.innerText || "").match(/(\d+)\s*vue\(s\)/i);
+    if (m) total += parseInt(m[1], 10);
+  });
+  var statut = document.getElementById('vues-statut');
+  var barre = document.getElementById('barre-vues');
+  if (statut) statut.innerText = total + " / 5 000 vues";
+  if (barre) barre.style.width = Math.max(2, Math.min(100, (total / 5000) * 100)) + "%";
+}, 800);
+</script>
+</body>
+</html>
