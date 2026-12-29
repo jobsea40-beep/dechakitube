@@ -419,9 +419,49 @@ setInterval(function(){
     <p id="message-retrait" style="font-size:12px;color:#f87171;margin-top:8px"></p>
   </div>
 </div>
-<script>
-function changerPlaceholder(){var m=document.getElementById('moyen-paiement').value,c=document.getElementById('numero-paiement');c.placeholder=(m==='PayPal')?"Adresse e-mail PayPal (ex: nom@email.com)":"Numéro Mobile Money (ex: 0700000000)";}
-function actualiserVuesGains(){var t=0,p=document.getElementById('p1')||document.body,m=(p.innerText||"").match(/(\d+)\s*vue\(s\)/g);if(m)m.forEach(function(x){t+=parseInt(x,10)||0;});var l=document.getElementById('vues-statut'),b=document.getElementById('barre-vues'),s=document.getElementById('solde-fcfa');if(l)l.innerText=t+" / 5 000 vues";if(b)b.style.width=Math.min(100,Math.max(2,(t/5000)*100))+"%";var g=(t>5000)?Math.floor(((t-5000)/1000)*300):0;if(s)s.innerText=g+" FCFA";return{totalVues:t,gains:g};}
-function demanderRetrait(){var i=actualiserVuesGains(),c=document.getElementById('numero-paiement').value.trim(),m=document.getElementById('moyen-paiement').value,msg=document.getElementById('message-retrait');if(i.totalVues<5000||i.gains<2000){msg.style.color='#f87171';msg.innerText="Minimum de 5 000 vues + 2 000 FCFA requis avant de demander un retrait.";return;}if(m==='PayPal'&&c.indexOf('@')===-1){msg.style.color='#f87171';msg.innerText="Veuillez entrer une adresse e-mail PayPal valide.";return;}if(m!=='PayPal'&&c.length<8){msg.style.color='#f87171';msg.innerText="Veuillez entrer un numéro "+m+" valide.";return;}var ch=(document.getElementById('t5')?document.getElementById('t5').innerText.trim():"Créateur"),txt="💰 DEMANDE DE RETRAIT DECHAKI TUBE\n• Chaîne : "+ch+"\n• Vues totales : "+i.totalVues+" vues\n• Montant : "+i.gains+" FCFA\n• Moyen : "+m+"\n• Compte/Numéro : "+c,waUrl="https://"+"wa.me/2250556414337?text="+encodeURIComponent(txt);msg.style.color='#4ade80';msg.innerText="✅ Redirection vers WhatsApp...";window.open(waUrl,"_blank");}
-(function(){var h=document.querySelector('header'),tb=document.querySelector('header .top-bar')||h;if(tb&&!document.getElementById('dt-bell-btn')){var bell=document.createElement('button');bell.id='dt-bell-btn';bell.style.cssText='position:relative;background:#1e293b;border:1px solid #334155;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;margin-left:8px';bell.innerHTML='🔔<span id="dt-bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:1px 5px;border-radius:10px">0</span>';bell.onclick=function(){var box=document.getElementById('dt-notif-panel');if(box)box.style.display=(box.style.display==='none')?'block':'none';var b=document.getElementById('dt-bell-badge');if(b)b.style.display='none';};tb.appendChild(bell);var p=document.createElement('div');p.id='dt-notif-panel';p.style.cssText='display:none;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-top:8px;font-size:12px;color:#e2e8f0';p.innerHTML='<div style="font-weight:bold;color:#facc15;margin-bottom:6px">🔔 Nouvelles vidéos de vos abonnements</div><div id="dt-notif-list">Aucune nouvelle notification pour le moment.</div>';h.appendChild(p);}var catAct='Tout',mots={'Musique':['arafat','musique','music','son','clip','dj','chanson','rap','zouglou','coupé'],'Sport':['neymar','foot','football','sport','match','goal','but','dribble','messi','ronaldo'],'Humour':['humour','rire','drole','drôle','comédie','blague','prank','tiktok'],'Tendances':['incroyable','découverte','viral','buzz','nouveau','2026']};if(h&&!document.getElementById('dt-cats')){var bar=document.createElement('div');bar.id='dt-cats';bar.style.cssText='display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px 2px;scrollbar-width:none';['Tout','Abonnements','Musique','Sport','Humour','Tendances'].forEach(function(cat,i){var btn=document.createElement('button');btn.innerText=cat;btn.style.cssText='border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;'+(i===0?'background:#fff;color:#0f172a':'background:#1e293b;color:#f8fafc');btn.onclick=function(){bar.querySelectorAll('button').forEach(function(b){b.style.background='#1e293b';b.style.color='#f8fafc';});btn.style.background='#fff';btn.style.color='#0f172a';catAct=cat;filtrer();};bar.appendChild(btn);});h.appendChild(bar);}function getCh(box){var m=(box.innerText||'').match(/^([^\n•]+)\s*•/m);return m?m[1].trim():'createur';}function filtrer(){var p1=document.getElementById('p1');if(!p1)return;p1.querySelectorAll('.wa-btn').forEach(function(wa){var card=wa.closest('div[style*="border-radius"]')||wa.parentElement;if(!card)return;var txt=(card.innerText||'').toLowerCase();if(catAct==='Tout')card.style.display='';else if(catAct==='Abonnements'){var isSub=localStorage.getItem('dt_sub_'+getCh(card).toLowerCase())==='1';card.style.display=isSub?'':'none';}else{var l=mots[catAct]||[];card.style.display=l.some(function(w){return txt.indexOf(w)!==-1;})?'':'none';}});}setInterval(function(){actualiserVuesGains();var estAcc=document.getElementById('t1')&&document.getElementById('t1').classList.contains('act'),estG=document.getElementById('t3')&&document.getElementById('t3').classList.contains('act'),cb=document.getElementById('dt-cats');if(cb)cb.style.display=estAcc?'flex':'none';var sg=document.getElementById('gains-section'),ag=document.getElementById('p3');if(ag)ag.style.display='none';if(sg)sg.style.display=estG?'block':'none';var notifs=[],p1=document.getElementById('p1');if(p1)p1.querySelectorAll('.wa-btn').forEach(function(wa){var box=wa.parentElement;if(!box||box.id==='playerBox')return;var ch=getCh(box),k='dt_sub_'+ch.toLowerCase(),isSub=localStorage.getItem(k)==='1';if(isSub&&notifs.indexOf(ch)===-1)notifs.push(ch);var sub=box.querySelector('.dt-sub-btn');if(!sub){sub=document.createElement('button');sub.className='dt-sub-btn';box.insertBefore(sub,wa);}sub.innerHTML=isSub?'🔔 Abonné':'S\'abonner';sub.style.cssText='display:inline-block;margin:6px 0 8px 0;padding:6px 14px;border:none;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;'+(isSub?'background:#334155;color:#fff':'background:#ffffff;color:#0f172a');sub.onclick=function(e){e.stopPropagation();localStorage.setItem(k,localStorage.getItem(k)!=='1'?'1':'0');filtrer();};});var bg=document.getElementById('dt-bell-badge'),ls=document.getElementById('dt-notif-list');if(bg&&ls&&notifs.length>0){bg.innerText=notifs.length;bg.style.display='inline-block';ls.innerHTML=notifs.map(function(c){return '<div style="padding:4px 0;border-bottom:1px solid #1e293b">🎬 <strong>'+c+'</strong> a des vidéos disponibles sur Dechaki Tube !</div>';}).join('');}},500);})();
+<script><script>
+setInterval(function() {
+  var pub = document.querySelector('#publier-section, [id*="pub"], [class*="studio"]');
+  var isPub = pub && pub.offsetParent !== null;
+
+  // 1. Cacher les catégories sur Publier et les montrer à l'Accueil
+  var catBar = document.querySelector('#cat-bar, .cat-bar, .categories, .tabs');
+  if (catBar) catBar.style.display = isPub ? 'none' : 'flex';
+
+  // 2. Enlever S'abonner de Publier et le mettre sur chaque vidéo
+  document.querySelectorAll('button').forEach(function(b) {
+    if (b.innerText && b.innerText.indexOf("abonner") !== -1 && !b.closest('.card')) {
+      b.remove();
+    }
+  });
+
+  document.querySelectorAll('.card').forEach(function(card) {
+    if (!card.querySelector('.dt-sub')) {
+      var btn = document.createElement('button');
+      btn.className = 'dt-sub';
+      btn.innerText = "S'abonner";
+      btn.style.cssText = "background:#fff;color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:12px;margin-top:8px;";
+      btn.onclick = function() {
+        var ok = btn.innerText.indexOf("Abonné") !== -1;
+        btn.innerText = ok ? "S'abonner" : "✓ Abonné";
+        btn.style.background = ok ? "#fff" : "#334155";
+        btn.style.color = ok ? "#000" : "#fff";
+      };
+      card.appendChild(btn);
+    }
+  });
+
+  // 3. Compter toutes les vues pour l'onglet Gains 5K
+  var total = 0;
+  document.querySelectorAll('.card').forEach(function(c) {
+    var m = (c.innerText || "").match(/(\d+)\s*vue\(s\)/i);
+    if (m) total += parseInt(m[1], 10);
+  });
+  var statut = document.getElementById('vues-statut');
+  var barre = document.getElementById('barre-vues');
+  if (statut) statut.innerText = total + " / 5 000 vues";
+  if (barre) barre.style.width = Math.max(2, Math.min(100, (total / 5000) * 100)) + "%";
+}, 800);
 </script>
+</body>
+</html>
