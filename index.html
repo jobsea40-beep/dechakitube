@@ -8,10 +8,6 @@
 <style>
 *{box-sizing:border-box}
 body{background:radial-gradient(circle at top,#131c31 0%,#0b0f19 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;margin:0;padding-bottom:88px}
-#loginGate{position:fixed;inset:0;background:radial-gradient(circle at center,#1e293b 0%,#090d16 100%);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.gate-box{background:#141b2d;border:1px solid #2a3352;border-radius:20px;padding:28px 20px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.8)}
-.btn-google{width:100%;padding:14px;border-radius:12px;border:none;background:#fff;color:#0f172a;font-weight:800;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;box-shadow:0 4px 15px rgba(255,255,255,0.2)}
-.btn-google:active{transform:scale(0.98)}
 header{background:#121827;padding:12px 12px 10px 12px;border-bottom:2px solid #e53935;position:sticky;top:0;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,0.5)}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto 10px auto;gap:8px}
 .logo{font-size:1.25rem;font-weight:800;cursor:pointer}
@@ -63,28 +59,8 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
 .nitem{background:#0b0f19;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:0.82rem;border-left:3px solid #e53935}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
-
-<div id="loginGate">
-  <div class="gate-box">
-    <div style="font-size:1.8rem;font-weight:900;margin-bottom:8px">Dechaki <span class="red">Tube</span></div>
-    <p style="color:#94a3b8;font-size:0.9rem;line-height:1.5">Bienvenue sur la plateforme vidéo mondiale sécurisée. Connecte-toi avec ton compte Google pour regarder, publier et gagner de l'argent.</p>
-    <div id="banAlert" class="warn-tag" style="display:none">🚫 CE COMPTE A ÉTÉ DÉFINITIVEMENT BANNI POUR NON-RESPECT DES RÈGLES.</div>
-    <button id="btnGoogleLogin" class="btn-google" type="button" onclick="loginGoogle()">
-      <svg width="20" height="20" viewBox="0 0 24 24">
-        <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-        <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
-        <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
-        <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-      </svg>
-      <span id="btnGoogleText">Continuer avec Google</span>
-    </button>
-    <div id="authErrBox" class="warn-tag" style="display:none"></div>
-    <div style="font-size:0.74rem;color:#64748b;margin-top:14px">🛡️ Anti-triche 30s • Modération automatique active</div>
-  </div>
-</div>
 
 <header>
   <div class="top">
@@ -153,12 +129,12 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
         <div id="cList" style="max-height:220px;overflow-y:auto"></div>
       </div>
     </div>
-    <div id="list"><div class="card" style="text-align:center;color:#94a3b8">⏳ Connexion au Cloud mondial...</div></div>
+    <div id="list"><div class="card" style="text-align:center;color:#94a3b8">⏳ Chargement des vidéos...</div></div>
   </div>
 
   <div id="p1" class="card" style="display:none">
     <h3 style="margin-top:0">Studio Caméra & Publication Mondiale</h3>
-    <div id="pubUserWarn" class="tag">✅ Compte Google vérifié</div>
+    <div id="pubUserWarn" class="tag">✅ Mode Créateur Actif</div>
     <div id="strikeDisplay" class="warn-tag" style="display:none"></div>
     <input type="text" id="tit" placeholder="Sujet ou titre de ta vidéo (ex: Arafat, Neymar...)" oninput="autoSelectCat()">
     <button class="bia" onclick="iaT()">✨ Générer un titre viral (IA)</button>
@@ -214,12 +190,12 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
   </div>
 
   <div id="p5" class="card" style="display:none">
-    <h3 style="margin-top:0">👤 Mon Profil & Sécurité</h3>
-    <div id="authLogged">
-      <div class="tag" id="userBadge">Connecté</div>
-      <div id="accountStatusBox" class="tag" style="color:#00e676">✅ Statut du compte : Parfait (0 avertissement)</div>
-      <button class="brd" onclick="logoutEmail()">Se déconnecter</button>
-    </div>
+    <h3 style="margin-top:0">👤 Mon Profil Créateur</h3>
+    <div class="tag" id="userBadge">Créateur Dechaki Tube</div>
+    <div id="accountStatusBox" class="tag" style="color:#00e676">✅ Statut du compte : Parfait (0 avertissement)</div>
+    <label style="font-size:0.8rem;color:#94a3b8;display:block;margin-bottom:4px">Modifier mon nom de chaîne (optionnel) :</label>
+    <input type="text" id="editProfileName" placeholder="Ex: Créateur Dechaki">
+    <button class="bia" onclick="saveProfileName()">Enregistrer mon nom</button>
   </div>
 </main>
 
@@ -238,67 +214,51 @@ const firebaseConfig = {
   appId: "1:89621653557:web:5c2c7aa9f31ab40b11697c"
 };
 
-function showAuthErr(html) {
-  var box = document.getElementById("authErrBox");
-  box.style.display = "block";
-  box.innerHTML = html;
-}
-
-var dbCloud = null, auth = null, provider = null;
+var dbCloud = null;
 try {
-  if (typeof firebase === "undefined") {
-    showAuthErr("⚠️ <b>Impossible de charger Google Firebase.</b><br>Désactive le mode « Économiseur de données » ou le bloqueur de pub de ton navigateur, puis actualise la page.");
-  } else {
+  if (typeof firebase !== "undefined") {
     firebase.initializeApp(firebaseConfig);
     dbCloud = firebase.firestore();
-    auth = firebase.auth();
-    provider = new firebase.auth.GoogleAuthProvider();
   }
-} catch (initErr) {
-  showAuthErr("❌ Erreur d'initialisation : " + initErr.message);
-}
+} catch (initErr) {}
 
-var currentUser = null, userData = {strikes: 0, banned: false}, db = [], cur = null, tmr = null, sec = 30, stream = null, rec = null, chunks = [], blob = null, fac = "user", lastIdx = -1, activeCat = "Tout", dataSaver = false;
+var userData = JSON.parse(localStorage.getItem("dt_auto_user") || "null");
+if (!userData) {
+  userData = {
+    uid: "u_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+    name: "Créateur Dechaki",
+    strikes: 0,
+    banned: false
+  };
+  localStorage.setItem("dt_auto_user", JSON.stringify(userData));
+}
+var currentUser = {uid: userData.uid, displayName: userData.name};
+
+var db = [], cur = null, tmr = null, sec = 30, stream = null, rec = null, chunks = [], blob = null, fac = "user", lastIdx = -1, activeCat = "Tout", dataSaver = false;
 var subs = JSON.parse(localStorage.getItem("dt_subs") || "[]");
 var notifs = JSON.parse(localStorage.getItem("dt_notifs") || "[]");
 var knownVideoIds = new Set(JSON.parse(localStorage.getItem("dt_known_vids") || "[]"));
 const BAD_WORDS = /porno|porn|sexe|sex|xxx|nude|nu|nue|bite|chatte|cul|baise|baiser|sodomie|fellation|branlette|xvideos|xnxx|onlyfans|escort|prostitu|erotique|érotique/i;
 
-if (auth) {
-  auth.getRedirectResult().catch(function(e) {
-    if (e && e.code && e.code !== "auth/popup-closed-by-user") {
-      showAuthErr("❌ Erreur retour Google (" + e.code + ") : " + e.message);
-    }
-  });
+function refreshUserUI() {
+  document.getElementById("t5").textContent = "👤 " + userData.name.substring(0, 9);
+  document.getElementById("userBadge").textContent = "✅ Créateur : " + userData.name;
+  document.getElementById("pubUserWarn").textContent = "✅ Publication sous : " + userData.name;
+  document.getElementById("walUserInfo").textContent = "✅ Portefeuille de : " + userData.name;
+  document.getElementById("editProfileName").value = userData.name;
+  if (!document.getElementById("chn").value) document.getElementById("chn").value = userData.name;
+  updateStrikeUI();
 }
 
-function loginGoogle() {
-  if (!auth || !provider) {
-    showAuthErr("⚠️ Les scripts Google n'ont pas pu se charger. Vérifie ta connexion internet ou ouvre la page dans <b>Google Chrome</b>.");
-    return;
-  }
-  var btnTxt = document.getElementById("btnGoogleText");
-  document.getElementById("authErrBox").style.display = "none";
-  btnTxt.textContent = "Connexion en cours...";
-
-  auth.signInWithPopup(provider).catch(function(e) {
-    if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
-      auth.signInWithRedirect(provider).catch(function(e2) {
-        btnTxt.textContent = "Continuer avec Google";
-        showAuthErr("❌ Erreur (" + e2.code + ") : " + e2.message);
-      });
-    } else if (e.code === "auth/unauthorized-domain") {
-      btnTxt.textContent = "Continuer avec Google";
-      showAuthErr("⚠️ <b>Domaine non autorisé :</b> Ajoute <code>" + window.location.hostname + "</code> dans Firebase > Authentication > Settings > Authorized domains.");
-    } else {
-      btnTxt.textContent = "Continuer avec Google";
-      showAuthErr("❌ Erreur (" + (e.code || "inconnue") + ") : " + e.message);
-    }
-  });
-}
-
-function logoutEmail() {
-  if (auth) auth.signOut();
+function saveProfileName() {
+  var n = document.getElementById("editProfileName").value.trim();
+  if (!n) return alert("Écris un nom !");
+  userData.name = n;
+  currentUser.displayName = n;
+  document.getElementById("chn").value = n;
+  localStorage.setItem("dt_auto_user", JSON.stringify(userData));
+  refreshUserUI();
+  alert("✅ Nom mis à jour !");
 }
 
 function addLocalNotif(msg) {
@@ -335,25 +295,6 @@ function toggleDataSaver() {
   show();
 }
 
-async function syncUserSecurity(user) {
-  var uRef = dbCloud.collection("users").doc(user.uid);
-  var snap = await uRef.get();
-  if (snap.exists) {
-    userData = snap.data();
-  } else {
-    userData = {email: user.email, name: user.displayName || user.email.split("@")[0], strikes: 0, banned: false};
-    await uRef.set(userData);
-  }
-  if (userData.banned) {
-    document.getElementById("banAlert").style.display = "block";
-    document.getElementById("loginGate").style.display = "flex";
-    await auth.signOut();
-    return false;
-  }
-  updateStrikeUI();
-  return true;
-}
-
 function updateStrikeUI() {
   var s = userData.strikes || 0, sd = document.getElementById("strikeDisplay"), asb = document.getElementById("accountStatusBox");
   if (s > 0) {
@@ -368,26 +309,7 @@ function updateStrikeUI() {
   }
 }
 
-if (auth) {
-  auth.onAuthStateChanged(async function(user) {
-    document.getElementById("btnGoogleText").textContent = "Continuer avec Google";
-    if (user) {
-      if (!(await syncUserSecurity(user))) return;
-      currentUser = user;
-      document.getElementById("loginGate").style.display = "none";
-      var shortName = (user.displayName || user.email.split("@")[0]);
-      document.getElementById("t5").textContent = "✅ " + shortName.substring(0, 9);
-      document.getElementById("userBadge").textContent = "✅ Compte Google : " + user.email;
-      document.getElementById("pubUserWarn").textContent = "✅ Publication sous : " + shortName;
-      document.getElementById("walUserInfo").textContent = "✅ Portefeuille de : " + user.email;
-      if (!document.getElementById("chn").value) document.getElementById("chn").value = shortName;
-    } else {
-      currentUser = null;
-      document.getElementById("loginGate").style.display = "flex";
-    }
-    wal();
-  });
-}
+refreshUserUI();
 
 if (dbCloud) {
   dbCloud.collection("videos").orderBy("createdAt", "desc").onSnapshot(function(snap) {
@@ -396,7 +318,7 @@ if (dbCloud) {
     db.forEach(function(v) {
       if (!knownVideoIds.has(v.docId)) {
         knownVideoIds.add(v.docId);
-        if (!firstLoad && subs.includes(v.c) && (!currentUser || v.ownerUid !== currentUser.uid)) {
+        if (!firstLoad && subs.includes(v.c) && v.ownerUid !== currentUser.uid) {
           addLocalNotif("🎬 <b>" + v.c + "</b> a publié : « " + v.t + " »");
         }
       }
@@ -413,7 +335,17 @@ if (dbCloud) {
         renderComs();
       }
     }
+  }, function() {
+    db = JSON.parse(localStorage.getItem("dt_local_videos") || "[]");
+    document.getElementById("cloudState").textContent = "🟢 Actif (" + db.length + " vidéos)";
+    show();
+    wal();
   });
+} else {
+  db = JSON.parse(localStorage.getItem("dt_local_videos") || "[]");
+  document.getElementById("cloudState").textContent = "🟢 Actif (" + db.length + " vidéos)";
+  show();
+  wal();
 }
 
 function go(n) {
@@ -513,9 +445,9 @@ function iaT() {
 }
 
 async function pub() {
-  if (!currentUser) return alert("Connecte-toi d'abord !");
+  if (userData.banned) return alert("🚫 Ce compte est banni.");
   var t = document.getElementById("tit").value.trim();
-  var c = document.getElementById("chn").value.trim() || "Créateur Dechaki";
+  var c = document.getElementById("chn").value.trim() || userData.name || "Créateur Dechaki";
   var cat = document.getElementById("vidCat").value;
   var src = document.getElementById("src").value;
   var file = (src === "cam") ? blob : document.getElementById("fil").files[0];
@@ -529,11 +461,10 @@ async function pub() {
     var banned = strikes >= 3;
     userData.strikes = strikes;
     userData.banned = banned;
-    await dbCloud.collection("users").doc(currentUser.uid).update({strikes: strikes, banned: banned});
+    localStorage.setItem("dt_auto_user", JSON.stringify(userData));
     updateStrikeUI();
     if (banned) {
       alert("🚫 Compte banni définitivement après 3 infractions.");
-      await auth.signOut();
     } else {
       alert("⚠️ Contenu interdit détecté ! Avertissement " + strikes + "/3.");
     }
@@ -547,11 +478,21 @@ async function pub() {
   try {
     var vidUrl = await uploadToCloudinary(file);
     var musUrl = mus ? await uploadToCloudinary(mus) : "";
-    await dbCloud.collection("videos").add({
+    var newVid = {
       t: t, c: c, cat: cat, u: vidUrl, m: musUrl,
-      v: 0, ownerUid: currentUser.uid, comments: [],
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+      v: 0, ownerUid: currentUser.uid, comments: []
+    };
+    if (dbCloud) {
+      await dbCloud.collection("videos").add(Object.assign({}, newVid, {
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }));
+    } else {
+      newVid.docId = "vid_" + Date.now();
+      db.unshift(newVid);
+      localStorage.setItem("dt_local_videos", JSON.stringify(db));
+      show();
+      wal();
+    }
     document.getElementById("tit").value = "";
     blob = null;
     alert("✅ Vidéo publiée avec succès !");
@@ -574,7 +515,7 @@ function show() {
   });
 
   if (filtered.length === 0) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8">Aucune vidéo trouvée dans cette catégorie.</div>';
+    list.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8">Aucune vidéo publiée pour le moment. Appuie sur <b>+ Publier</b> en bas pour mettre ta première vidéo !</div>';
     return;
   }
 
@@ -615,9 +556,17 @@ function playVid(docId) {
       } else {
         clearInterval(tmr);
         ac.textContent = "✅ Vue validée et comptabilisée !";
-        dbCloud.collection("videos").doc(v.docId).update({
-          v: firebase.firestore.FieldValue.increment(1)
-        }).catch(function(){});
+        if (dbCloud) {
+          dbCloud.collection("videos").doc(v.docId).update({
+            v: firebase.firestore.FieldValue.increment(1)
+          }).catch(function(){});
+        } else {
+          v.v = (v.v || 0) + 1;
+          localStorage.setItem("dt_local_videos", JSON.stringify(db));
+          document.getElementById("vM").textContent = v.c + " • " + v.v + " vue(s)";
+          show();
+          wal();
+        }
       }
     }
   }, 1000);
@@ -665,19 +614,25 @@ function renderComs() {
   }).join("");
 }
 async function sendCom() {
-  if (!cur || !currentUser) return;
+  if (!cur) return;
   var inp = document.getElementById("cIn");
   var txt = inp.value.trim();
   if (!txt) return;
   inp.value = "";
-  var author = currentUser.displayName || currentUser.email.split("@")[0];
-  await dbCloud.collection("videos").doc(cur.docId).update({
-    comments: firebase.firestore.FieldValue.arrayUnion({author: author, text: txt})
-  });
+  var author = userData.name || "Créateur Dechaki";
+  if (dbCloud) {
+    await dbCloud.collection("videos").doc(cur.docId).update({
+      comments: firebase.firestore.FieldValue.arrayUnion({author: author, text: txt})
+    }).catch(function(){});
+  } else {
+    cur.comments = cur.comments || [];
+    cur.comments.push({author: author, text: txt});
+    localStorage.setItem("dt_local_videos", JSON.stringify(db));
+    renderComs();
+  }
 }
 
 function wal() {
-  if (!currentUser) return;
   var myVids = db.filter(function(v) { return v.ownerUid === currentUser.uid; });
   var totalViews = myVids.reduce(function(sum, v) { return sum + (v.v || 0); }, 0);
   var fcfa = Math.floor((totalViews / 1000) * 500);
@@ -705,7 +660,7 @@ function pay() {
   if (!a) return alert("Entre ton numéro ou email de paiement !");
   var g = document.getElementById("sG").textContent;
   var msg = "Demande de retrait Dechaki Tube :
-Compte : " + currentUser.email + "
+Créateur : " + userData.name + "
 Montant : " + g + "
 Moyen : " + m + "
 Numéro/Email : " + a;
