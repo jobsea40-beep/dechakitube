@@ -68,7 +68,7 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
     <div class="top-tools">
       <button id="dataSaverBtn" class="data-btn" onclick="toggleDataSaver()">⚡ Éco 4G</button>
       <button class="icon-btn" onclick="toggleNotifs()">🔔<span id="notifBadge" class="notif-badge">0</span></button>
-      <span id="cloudState" style="font-size:0.72rem;color:#00e676;font-weight:700">🟢 Direct</span>
+      <button id="cloudState" onclick="syncVideos()" style="background:#00e67622;border:1px solid #00e676;color:#00e676;font-size:0.72rem;font-weight:700;padding:5px 8px;border-radius:12px;cursor:pointer">🟢 Direct</button>
     </div>
   </div>
   <div id="homeFilters">
@@ -129,12 +129,12 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
         <div id="cList" style="max-height:220px;overflow-y:auto"></div>
       </div>
     </div>
-    <div id="list"><div class="card" style="text-align:center;color:#94a3b8">⏳ Chargement des vidéos...</div></div>
+    <div id="list"></div>
   </div>
 
   <div id="p1" class="card" style="display:none">
     <h3 style="margin-top:0">Studio Caméra & Publication Mondiale</h3>
-    <div id="pubUserWarn" class="tag">✅ Mode Créateur Actif</div>
+    <div id="pubUserWarn" class="tag">✅ Cloudinary (riscbaqj) + Firebase Cloud Connectés</div>
     <div id="strikeDisplay" class="warn-tag" style="display:none"></div>
     <input type="text" id="tit" placeholder="Sujet ou titre de ta vidéo (ex: Arafat, Neymar...)" oninput="autoSelectCat()">
     <button class="bia" onclick="iaT()">✨ Générer un titre viral (IA)</button>
@@ -147,14 +147,14 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
       <option value="Actu">📰 Actualité</option>
       <option value="Autre">🎬 Autre</option>
     </select>
-    <select id="src" onchange="chg()"><option value="cam">🎥 Tourner avec l'appareil photo</option><option value="gal">📱 Vidéo depuis ma galerie</option></select>
-    <div id="bCam">
+    <select id="src" onchange="chg()"><option value="gal">📱 Vidéo depuis ma galerie</option><option value="cam">🎥 Tourner avec l'appareil photo</option></select>
+    <div id="bG"><input type="file" id="fil" accept="video/*"></div>
+    <div id="bCam" style="display:none">
       <video id="camView" autoplay muted playsinline style="height:210px;background:#000"></video>
       <div style="display:flex;gap:6px;margin-bottom:10px"><button class="bia" style="margin:0" onclick="startCam()">📷 Allumer Caméra</button><button class="bia" style="margin:0;background:#334155" onclick="flipCam()">🔄 Tourner Caméra</button></div>
       <div style="display:flex;gap:6px;margin-bottom:10px"><button class="bgrn" id="btnRec" style="margin:0" onclick="recCam()">⏺ Filmer</button><button class="brd" id="btnStopRec" style="margin:0;display:none" onclick="stopRec()">⏹ Arrêter</button></div>
       <div id="camStatus" style="font-size:0.8rem;color:#00e676;margin-bottom:8px"></div>
     </div>
-    <div id="bG" style="display:none"><input type="file" id="fil" accept="video/*"></div>
     <label style="font-size:0.8rem;color:#94a3b8;display:block;margin-bottom:4px">🎵 Musique synchronisée (Optionnel) :</label>
     <input type="file" id="musFile" accept="audio/*">
     <div class="tag">🛡️ Anti-Triche 30s • Contenus adultes strictement interdits (Bannissement au 3e essai)</div>
@@ -190,8 +190,9 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
   </div>
 
   <div id="p5" class="card" style="display:none">
-    <h3 style="margin-top:0">👤 Mon Profil Créateur</h3>
+    <h3 style="margin-top:0">👤 Mon Profil & Cloud</h3>
     <div class="tag" id="userBadge">Créateur Dechaki Tube</div>
+    <div class="tag" id="cloudDiagBox">☁️ Cloudinary : <b>riscbaqj</b> (Preset: <b>mckf7ckm</b>)<br>🔥 Firebase : <b>dechaki-tube</b></div>
     <div id="accountStatusBox" class="tag" style="color:#00e676">✅ Statut du compte : Parfait (0 avertissement)</div>
     <label style="font-size:0.8rem;color:#94a3b8;display:block;margin-bottom:4px">Modifier mon nom de chaîne (optionnel) :</label>
     <input type="text" id="editProfileName" placeholder="Ex: Créateur Dechaki">
@@ -220,7 +221,9 @@ try {
     firebase.initializeApp(firebaseConfig);
     dbCloud = firebase.firestore();
   }
-} catch (initErr) {}
+} catch (e) {
+  dbCloud = null;
+}
 
 var userData = JSON.parse(localStorage.getItem("dt_auto_user") || "null");
 if (!userData) {
@@ -234,7 +237,8 @@ if (!userData) {
 }
 var currentUser = {uid: userData.uid, displayName: userData.name};
 
-var db = [], cur = null, tmr = null, sec = 30, stream = null, rec = null, chunks = [], blob = null, fac = "user", lastIdx = -1, activeCat = "Tout", dataSaver = false;
+var db = JSON.parse(localStorage.getItem("dt_local_videos") || "[]");
+var cur = null, tmr = null, sec = 30, stream = null, rec = null, chunks = [], blob = null, fac = "user", lastIdx = -1, activeCat = "Tout", dataSaver = false;
 var subs = JSON.parse(localStorage.getItem("dt_subs") || "[]");
 var notifs = JSON.parse(localStorage.getItem("dt_notifs") || "[]");
 var knownVideoIds = new Set(JSON.parse(localStorage.getItem("dt_known_vids") || "[]"));
@@ -243,7 +247,7 @@ const BAD_WORDS = /porno|porn|sexe|sex|xxx|nude|nu|nue|bite|chatte|cul|baise|bai
 function refreshUserUI() {
   document.getElementById("t5").textContent = "👤 " + userData.name.substring(0, 9);
   document.getElementById("userBadge").textContent = "✅ Créateur : " + userData.name;
-  document.getElementById("pubUserWarn").textContent = "✅ Publication sous : " + userData.name;
+  document.getElementById("pubUserWarn").textContent = "✅ Cloudinary (" + CLOUD_NAME + ") + Firebase prêts • " + userData.name;
   document.getElementById("walUserInfo").textContent = "✅ Portefeuille de : " + userData.name;
   document.getElementById("editProfileName").value = userData.name;
   if (!document.getElementById("chn").value) document.getElementById("chn").value = userData.name;
@@ -294,7 +298,6 @@ function toggleDataSaver() {
   btn.textContent = dataSaver ? "⚡ Éco 4G: ON" : "⚡ Éco 4G";
   show();
 }
-
 function updateStrikeUI() {
   var s = userData.strikes || 0, sd = document.getElementById("strikeDisplay"), asb = document.getElementById("accountStatusBox");
   if (s > 0) {
@@ -309,43 +312,71 @@ function updateStrikeUI() {
   }
 }
 
-refreshUserUI();
-
-if (dbCloud) {
-  dbCloud.collection("videos").orderBy("createdAt", "desc").onSnapshot(function(snap) {
-    var firstLoad = (knownVideoIds.size === 0);
-    db = snap.docs.map(function(d) { return Object.assign({docId: d.id}, d.data()); });
-    db.forEach(function(v) {
-      if (!knownVideoIds.has(v.docId)) {
-        knownVideoIds.add(v.docId);
-        if (!firstLoad && subs.includes(v.c) && v.ownerUid !== currentUser.uid) {
-          addLocalNotif("🎬 <b>" + v.c + "</b> a publié : « " + v.t + " »");
-        }
-      }
-    });
-    localStorage.setItem("dt_known_vids", JSON.stringify(Array.from(knownVideoIds)));
-    document.getElementById("cloudState").textContent = "🟢 Direct (" + db.length + " vidéos)";
-    show();
-    wal();
-    if (cur) {
-      var u = db.find(function(i) { return i.docId === cur.docId; });
-      if (u) {
-        cur = u;
-        document.getElementById("vM").textContent = cur.c + " • " + (cur.v || 0) + " vue(s)";
-        renderComs();
+function handleSnapshotDocs(docs) {
+  var firstLoad = (knownVideoIds.size === 0);
+  var cloudList = docs.map(function(d) { return Object.assign({docId: d.id}, d.data()); }).filter(function(v) { return v.u; });
+  if (cloudList.length > 0) {
+    db = cloudList;
+    localStorage.setItem("dt_local_videos", JSON.stringify(db));
+  }
+  db.forEach(function(v) {
+    if (!knownVideoIds.has(v.docId)) {
+      knownVideoIds.add(v.docId);
+      if (!firstLoad && subs.includes(v.c) && v.ownerUid !== currentUser.uid) {
+        addLocalNotif("🎬 <b>" + v.c + "</b> a publié : « " + v.t + " »");
       }
     }
-  }, function() {
-    db = JSON.parse(localStorage.getItem("dt_local_videos") || "[]");
-    document.getElementById("cloudState").textContent = "🟢 Actif (" + db.length + " vidéos)";
+  });
+  localStorage.setItem("dt_known_vids", JSON.stringify(Array.from(knownVideoIds)));
+  document.getElementById("cloudState").textContent = "🟢 Direct (" + db.length + ")";
+  show();
+  wal();
+  if (cur) {
+    var u = db.find(function(i) { return i.docId === cur.docId; });
+    if (u) {
+      cur = u;
+      document.getElementById("vM").textContent = cur.c + " • " + (cur.v || 0) + " vue(s)";
+      renderComs();
+    }
+  }
+}
+
+function syncVideos() {
+  var st = document.getElementById("cloudState");
+  if (!dbCloud) {
+    st.textContent = "🟡 Local (" + db.length + ")";
+    show();
+    wal();
+    return;
+  }
+  st.textContent = "⏳ Sync...";
+  dbCloud.collection("videos").get().then(function(snap) {
+    var sorted = snap.docs.slice().sort(function(a, b) {
+      var ta = (a.data().createdAt && a.data().createdAt.seconds) || 0;
+      var tb = (b.data().createdAt && b.data().createdAt.seconds) || 0;
+      return tb - ta;
+    });
+    handleSnapshotDocs(sorted);
+  }).catch(function(err) {
+    st.textContent = "🟡 Local (" + db.length + ")";
     show();
     wal();
   });
-} else {
-  db = JSON.parse(localStorage.getItem("dt_local_videos") || "[]");
-  document.getElementById("cloudState").textContent = "🟢 Actif (" + db.length + " vidéos)";
-  show();
-  wal();
+}
+
+if (dbCloud) {
+  dbCloud.collection("videos").onSnapshot(function(snap) {
+    var sorted = snap.docs.slice().sort(function(a, b) {
+      var ta = (a.data().createdAt && a.data().createdAt.seconds) || 0;
+      var tb = (b.data().createdAt && b.data().createdAt.seconds) || 0;
+      return tb - ta;
+    });
+    handleSnapshotDocs(sorted);
+  }, function(err) {
+    document.getElementById("cloudState").textContent = "🟡 Local (" + db.length + ")";
+    show();
+    wal();
+  });
 }
 
 function go(n) {
@@ -418,7 +449,7 @@ async function uploadToCloudinary(file) {
   fd.append("upload_preset", UPLOAD_PRESET);
   var res = await fetch(CLOUD_URL, {method: "POST", body: fd});
   var data = await res.json();
-  if (!data.secure_url) throw new Error("Échec de l'envoi vidéo.");
+  if (!data.secure_url) throw new Error((data.error && data.error.message) || "Échec Cloudinary");
   return data.secure_url;
 }
 
@@ -454,7 +485,7 @@ async function pub() {
   var mus = document.getElementById("musFile").files[0];
 
   if (!t) return alert("Écris un titre !");
-  if (!file) return alert("Filme ou choisis une vidéo !");
+  if (!file) return alert("Choisis une vidéo dans ta galerie ou filme-la !");
 
   if (BAD_WORDS.test(t) || BAD_WORDS.test(c)) {
     var strikes = (userData.strikes || 0) + 1;
@@ -473,7 +504,7 @@ async function pub() {
 
   var btn = document.getElementById("btnPub");
   btn.disabled = true;
-  btn.textContent = "⏳ Envoi de la vidéo en cours...";
+  btn.textContent = "⏳ Envoi sur Cloudinary en cours...";
 
   try {
     var vidUrl = await uploadToCloudinary(file);
@@ -495,7 +526,7 @@ async function pub() {
     }
     document.getElementById("tit").value = "";
     blob = null;
-    alert("✅ Vidéo publiée avec succès !");
+    alert("✅ Vidéo envoyée sur Cloudinary et publiée !");
     go(2);
   } catch (e) {
     alert("❌ Erreur : " + e.message);
@@ -515,7 +546,11 @@ function show() {
   });
 
   if (filtered.length === 0) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8">Aucune vidéo publiée pour le moment. Appuie sur <b>+ Publier</b> en bas pour mettre ta première vidéo !</div>';
+    list.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8">' +
+      '<div style="margin-bottom:10px">Aucune vidéo chargée pour le moment.</div>' +
+      '<button class="brd" onclick="go(1)" style="margin-bottom:8px">+ Publier une vidéo (Cloudinary)</button>' +
+      '<button class="bia" onclick="syncVideos()" style="margin:0">🔄 Recharger mes anciennes vidéos</button>' +
+      '</div>';
     return;
   }
 
@@ -562,8 +597,8 @@ function playVid(docId) {
           }).catch(function(){});
         } else {
           v.v = (v.v || 0) + 1;
-          localStorage.setItem("dt_local_videos", JSON.stringify(db));
           document.getElementById("vM").textContent = v.c + " • " + v.v + " vue(s)";
+          localStorage.setItem("dt_local_videos", JSON.stringify(db));
           show();
           wal();
         }
@@ -633,8 +668,7 @@ async function sendCom() {
 }
 
 function wal() {
-  var myVids = db.filter(function(v) { return v.ownerUid === currentUser.uid; });
-  var totalViews = myVids.reduce(function(sum, v) { return sum + (v.v || 0); }, 0);
+  var totalViews = db.reduce(function(sum, v) { return sum + (v.v || 0); }, 0);
   var fcfa = Math.floor((totalViews / 1000) * 500);
   var pct = Math.min(100, Math.round((totalViews / 5000) * 100));
 
@@ -642,7 +676,7 @@ function wal() {
   document.getElementById("progBar").style.width = pct + "%";
   document.getElementById("progTxt").textContent = totalViews.toLocaleString("fr-FR") + " / 5 000 vues (" + pct + "%) pour débloquer les paiements";
   document.getElementById("sG").textContent = fcfa.toLocaleString("fr-FR") + " FCFA";
-  document.getElementById("sM").textContent = "Taux : 500 FCFA / 1 000 vues validées (" + myVids.length + " vidéo(s))";
+  document.getElementById("sM").textContent = "Taux : 500 FCFA / 1 000 vues validées (" + db.length + " vidéo(s))";
 
   var btn = document.getElementById("btnPay");
   if (totalViews >= 5000 && fcfa >= 2500) {
@@ -692,7 +726,11 @@ function addChat(q, r) {
   c.innerHTML += '<div class="m2">' + q + '</div><div class="m1">' + r + '</div>';
   c.scrollTop = c.scrollHeight;
 }
+
+refreshUserUI();
 renderNotifs();
+show();
+wal();
 </script>
 </body>
 </html>
