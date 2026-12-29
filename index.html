@@ -303,4 +303,125 @@ function show(){
   var q=(document.getElementById("searchBox").value||"").toLowerCase().trim(),h="";
   var flt=db.filter(function(x){return (x.t||"").toLowerCase().indexOf(q)!==-1||(x.c||"").toLowerCase().indexOf(q)!==-1});
   if(flt.length===0)h='<div class="card" style="text-align:center;color:#94a3b8">Aucune vidéo publiée pour le moment.</div>';
-  for(var i=0;i<flt.length;
+  for(var i=0;i<flt.length;i++){
+    var x=flt[i],ok=(x.v||0)>=5000,nbCom=(x.comments||[]).length;
+    h+='<div class="vcard" onclick="play(\''+x.docId+'\')"><div class="thumb"><video src="'+x.vUrl+'#t=0.5" preload="metadata" muted playsinline></video><div class="play-ico">▶</div></div><div class="vinfo"><b>'+x.t+'</b><div style="color:#94a3b8;font-size:0.85rem;margin-top:3px">'+x.c+' • '+(x.v||0)+' vue(s) • 💬 '+nbCom+(x.mUrl?' • 🎵 Musique':'')+'</div><span class="b5k">'+(ok?"Monétisée (5K+)":(x.v||0)+" / 5 000 vues")+'</span></div></div>';
+  }
+  document.getElementById("list").innerHTML=h;
+}
+
+function renderComs(){
+  if(!cur)return;
+  var list=cur.comments||[];
+  document.getElementById("cCount").textContent=list.length;
+  var h="";
+  if(list.length===0)h='<div style="color:#94a3b8;font-size:0.82rem">Aucun commentaire. Sois le premier à commenter !</div>';
+  for(var i=list.length-1;i>=0;i--){
+    var cm=list[i];
+    h+='<div class="citem"><div class="cauth">👤 '+(cm.user||"Membre")+'</div><div>'+(cm.text||"")+'</div></div>';
+  }
+  document.getElementById("cList").innerHTML=h;
+}
+
+window.sendCom = async function(){
+  if(!cur)return;
+  if(!currentUser){ alert("🔒 Connecte-toi avec ton email dans l'onglet 👤 Compte pour commenter !"); return go(5); }
+  var inp=document.getElementById("cIn"),txt=inp.value.trim();
+  if(!txt)return;
+  inp.value="";
+  try{
+    await updateDoc(doc(dbCloud,"videos",cur.docId),{
+      comments: arrayUnion({user: currentUser.email.split("@")[0], text: txt, at: Date.now()})
+    });
+  }catch(e){ alert("Erreur commentaire : " + e.message); }
+};
+
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
+window.play = function(docId){
+  var x=db.find(function(i){return i.docId===docId});if(!x)return;cur=x;clearInterval(tmr);
+  var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";aud.currentTime=0;
+  document.getElementById("bPlay").style.display="block";document.getElementById("vT").textContent=x.t;document.getElementById("vM").textContent=x.c+" • "+(x.v||0)+" vue(s) vérifiée(s)";
+  renderComs();
+  if(x.mUrl)aud.src=x.mUrl;
+  var mz=document.getElementById("mz");
+  mz.innerHTML='<video id="activeVid" src="'+x.vUrl+'" controls playsinline autoplay></video>';
+  var vEl=document.getElementById("activeVid");
+  vEl.onplay=function(){if(x.mUrl&&aud.src)aud.play().catch(function(){});};
+  vEl.onpause=function(){aud.pause();};
+  vEl.onended=function(){aud.pause();aud.currentTime=0;};
+  var ac=document.getElementById("ac"),seen=x.s||[];
+  if(!currentUser){ ac.textContent="🔒 Connecte-toi (onglet Compte) pour valider ta vue de 60s !"; }
+  else if(seen.indexOf(currentUser.uid)!==-1){ ac.textContent="🛡️ Vue déjà comptée sur ton compte email (Anti-triche)"; }
+  else{sec=60;ac.textContent="⏳ Anti-triche (60s) : reste "+fmt(sec)+" de lecture active...";tmr=setInterval(async function(){var vEl=document.getElementById("activeVid");if(vEl&&!vEl.paused&&!vEl.ended){sec--;if(sec>0)ac.textContent="⏳ Anti-triche (60s) : reste "+fmt(sec)+" de lecture active...";else{clearInterval(tmr);try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});ac.textContent="✅ Vue mondiale de 60s validée (+1) !";}catch(e){}}}} ,1000);}
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+window.stp = function(){clearInterval(tmr);cur=null;var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";document.getElementById("mz").innerHTML="";document.getElementById("bPlay").style.display="none";};
+function wal(){var tot=0,eli=0;for(var i=0;i<db.length;i++){if(currentUser && db[i].ownerUid && db[i].ownerUid!==currentUser.uid)continue;var v=db[i].v||0;tot+=v;if(v>=5000)eli+=v}var g=Math.floor((eli/1000)*500);document.getElementById("sV").textContent=tot+" vue(s)";document.getElementById("sG").textContent=g+" FCFA";document.getElementById("sM").textContent=eli>0?"500 FCFA / 1 000 vues actifs":"Atteins 5 000 vues réelles sur tes vidéos pour débloquer les gains.";}
+window.pay = function(){if(!currentUser)return go(5);var g=parseInt(document.getElementById("sG").textContent),a=document.getElementById("payA").value.trim();if(g<=0)return alert("Il faut au moins 5 000 vues réelles.");if(!a)return alert("Entre ton numéro Wave/MoMo ou email PayPal !");alert("Retrait de "+g+" FCFA envoyé vers "+document.getElementById("payM").value+" ("+a+").");};
+window.faq = function(n){
+  if(!currentUser){ alert("🔒 Connecte-toi d'abord avec ton email dans l'onglet 👤 Compte pour parler avec l'IA !"); return go(5); }
+  var q=["","Tarifs 5k ?","Règle 60s ?","Retraits ?","Conseils ?"][n],r=["","💰 500 FCFA par 1 000 vues dès 5 000 vues réelles (2 500 FCFA à 5 000 vues).","🛡️ Chaque visiteur connecté doit regarder 60 secondes réelles pour valider 1 vue unique.","📲 Wave, Orange Money, MTN MoMo ou PayPal dans Gains 5K.","🚀 Utilise le bouton IA pour ton titre, filme avec musique et partage ton lien !"][n];add(q,r);
+};
+function smartDechakiAI(q){
+  var lo=q.toLowerCase().trim();
+  if(/^(salut|bonjour|bonsoir|coucou|hello|hi|yo|salam)/.test(lo))return "👋 Salut "+currentUser.email.split("@")[0]+" ! Bienvenue sur <b>Dechaki Tube</b>. Comment puis-je t'aider ?";
+  if(lo.indexOf("combien")!==-1||lo.indexOf("gagn")!==-1||lo.indexOf("tarif")!==-1)return "💰 Dès 5 000 vues uniques de 60s, tu gagnes 500 FCFA par 1 000 vues (soit 2 500 FCFA à 5 000 vues).";
+  if(lo.indexOf("retir")!==-1||lo.indexOf("wave")!==-1||lo.indexOf("orange")!==-1||lo.indexOf("momo")!==-1||lo.indexOf("paypal")!==-1)return "📲 Va dans Gains 5K, choisis Wave, Orange Money, MTN MoMo ou PayPal et valide ton retrait.";
+  return "🤖 Sur Dechaki Tube, filme avec caméra + musique, atteins 5 000 vues de 60s et retire tes gains !";
+}
+window.ask = function(){
+  if(!currentUser){ alert("🔒 Connecte-toi d'abord avec ton email dans l'onglet 👤 Compte pour discuter avec l'IA !"); return go(5); }
+  var inp=document.getElementById("qIn"),q=inp.value.trim();if(!q)return;inp.value="";add(q,smartDechakiAI(q));
+};
+function add(q,r){var ch=document.getElementById("chat");ch.innerHTML+='<div class="m2">'+q+'</div><div class="m1">'+r+'</div>';ch.scrollTop=ch.scrollHeight}
+</script><script data-cfasync="false" src="https://bicea.org/14/000834d11b84e079e9e1275b5b7ab3b7"></script></body></html>
+<script>
+setInterval(function(){
+  document.querySelectorAll('.card').forEach(function(c){
+    if(!c.querySelector('.wa-btn') && c.querySelector('video')){
+      var t = (c.querySelector('h3, b, strong') || {innerText: 'Regarde cette vidéo sur Dechaki Tube !'}).innerText;
+      var msg = encodeURIComponent(t + ' 🔥👉 ' + window.location.href);
+      var a = document.createElement('a');
+      a.className = 'wa-btn';
+      a.href = 'https://api.whats_app.com/send?text='.replace('_', '') + msg;
+      a.target = '_blank';
+      a.innerHTML = '📲 Partager sur WhatsApp';
+      a.style.cssText = 'display:block;margin-top:10px;padding:10px;background:#25D366;color:#fff;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none;font-size:0.9rem;';
+      c.appendChild(a);
+    }
+  });
+}, 1000);
+</script><div id="gains-section" style="display:none;padding:16px 16px 110px 16px;color:#fff;font-family:sans-serif">
+  <h2 style="color:#facc15;margin-bottom:8px">💰 Programme Partenaire Dechaki Tube</h2>
+  <p style="font-size:14px;color:#cbd5e1;margin-bottom:16px">Monétisez vos vidéos grâce aux revenus publicitaires de la plateforme.</p>
+  <div style="background:#1e293b;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #334155">
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+      <span>Étape 1 : Débloquer la monétisation</span>
+      <span id="vues-statut" style="color:#4ade80;font-weight:bold">0 / 5 000 vues</span>
+    </div>
+    <div style="background:#0f172a;height:10px;border-radius:5px;overflow:hidden">
+      <div id="barre-vues" style="background:#22c55e;width:2%;height:100%"></div>
+    </div>
+    <p style="font-size:12px;color:#94a3b8;margin-top:8px">🛡️ Anti-triche : 1 compte = 1 vue validée après 60 secondes de visionnage.</p>
+  </div>
+  <div style="background:#1e293b;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #334155">
+    <div style="font-size:13px;color:#94a3b8">Solde disponible</div>
+    <div id="solde-fcfa" style="font-size:26px;font-weight:bold;color:#facc15;margin:4px 0">0 FCFA</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px">Tarif : <strong>300 FCFA / 1 000 vues</strong> après activation • Retrait min. : <strong>2 000 FCFA</strong></div>
+    <select id="moyen-paiement" onchange="changerPlaceholder()" style="width:100%;padding:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;margin-bottom:10px">
+      <option value="Wave">Wave (Côte d'Ivoire)</option>
+      <option value="Orange Money">Orange Money</option>
+      <option value="MTN MoMo">MTN MoMo</option>
+      <option value="PayPal">PayPal (International / Étranger)</option>
+    </select>
+    <input id="numero-paiement" type="text" placeholder="Numéro Mobile Money (ex: 0700000000)" style="width:100%;padding:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;margin-bottom:10px;box-sizing:border-box" />
+    <button onclick="demanderRetrait()" style="width:100%;padding:12px;background:#eab308;color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer">Demander un retrait (Payé le 20 du mois)</button>
+    <p id="message-retrait" style="font-size:12px;color:#f87171;margin-top:8px"></p>
+  </div>
+</div>
+<script>
+function changerPlaceholder(){var m=document.getElementById('moyen-paiement').value,c=document.getElementById('numero-paiement');c.placeholder=(m==='PayPal')?"Adresse e-mail PayPal (ex: nom@email.com)":"Numéro Mobile Money (ex: 0700000000)";}
+function actualiserVuesGains(){var t=0,p=document.getElementById('p1')||document.body,m=(p.innerText||"").match(/(\d+)\s*vue\(s\)/g);if(m)m.forEach(function(x){t+=parseInt(x,10)||0;});var l=document.getElementById('vues-statut'),b=document.getElementById('barre-vues'),s=document.getElementById('solde-fcfa');if(l)l.innerText=t+" / 5 000 vues";if(b)b.style.width=Math.min(100,Math.max(2,(t/5000)*100))+"%";var g=(t>5000)?Math.floor(((t-5000)/1000)*300):0;if(s)s.innerText=g+" FCFA";return{totalVues:t,gains:g};}
+function demanderRetrait(){var i=actualiserVuesGains(),c=document.getElementById('numero-paiement').value.trim(),m=document.getElementById('moyen-paiement').value,msg=document.getElementById('message-retrait');if(i.totalVues<5000||i.gains<2000){msg.style.color='#f87171';msg.innerText="Minimum de 5 000 vues + 2 000 FCFA requis avant de demander un retrait.";return;}if(m==='PayPal'&&c.indexOf('@')===-1){msg.style.color='#f87171';msg.innerText="Veuillez entrer une adresse e-mail PayPal valide.";return;}if(m!=='PayPal'&&c.length<8){msg.style.color='#f87171';msg.innerText="Veuillez entrer un numéro "+m+" valide.";return;}var ch=(document.getElementById('t5')?document.getElementById('t5').innerText.trim():"Créateur"),txt="💰 DEMANDE DE RETRAIT DECHAKI TUBE\n• Chaîne : "+ch+"\n• Vues totales : "+i.totalVues+" vues\n• Montant : "+i.gains+" FCFA\n• Moyen : "+m+"\n• Compte/Numéro : "+c,waUrl="https://"+"wa.me/2250556414337?text="+encodeURIComponent(txt);msg.style.color='#4ade80';msg.innerText="✅ Redirection vers WhatsApp...";window.open(waUrl,"_blank");}
+(function(){var h=document.querySelector('header'),tb=document.querySelector('header .top-bar')||h;if(tb&&!document.getElementById('dt-bell-btn')){var bell=document.createElement('button');bell.id='dt-bell-btn';bell.style.cssText='position:relative;background:#1e293b;border:1px solid #334155;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;margin-left:8px';bell.innerHTML='🔔<span id="dt-bell-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:1px 5px;border-radius:10px">0</span>';bell.onclick=function(){var box=document.getElementById('dt-notif-panel');if(box)box.style.display=(box.style.display==='none')?'block':'none';var b=document.getElementById('dt-bell-badge');if(b)b.style.display='none';};tb.appendChild(bell);var p=document.createElement('div');p.id='dt-notif-panel';p.style.cssText='display:none;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-top:8px;font-size:12px;color:#e2e8f0';p.innerHTML='<div style="font-weight:bold;color:#facc15;margin-bottom:6px">🔔 Nouvelles vidéos de vos abonnements</div><div id="dt-notif-list">Aucune nouvelle notification pour le moment.</div>';h.appendChild(p);}var catAct='Tout',mots={'Musique':['arafat','musique','music','son','clip','dj','chanson','rap','zouglou','coupé'],'Sport':['neymar','foot','football','sport','match','goal','but','dribble','messi','ronaldo'],'Humour':['humour','rire','drole','drôle','comédie','blague','prank','tiktok'],'Tendances':['incroyable','découverte','viral','buzz','nouveau','2026']};if(h&&!document.getElementById('dt-cats')){var bar=document.createElement('div');bar.id='dt-cats';bar.style.cssText='display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px 2px;scrollbar-width:none';['Tout','Abonnements','Musique','Sport','Humour','Tendances'].forEach(function(cat,i){var btn=document.createElement('button');btn.innerText=cat;btn.style.cssText='border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;'+(i===0?'background:#fff;color:#0f172a':'background:#1e293b;color:#f8fafc');btn.onclick=function(){bar.querySelectorAll('button').forEach(function(b){b.style.background='#1e293b';b.style.color='#f8fafc';});btn.style.background='#fff';btn.style.color='#0f172a';catAct=cat;filtrer();};bar.appendChild(btn);});h.appendChild(bar);}function getCh(box){var m=(box.innerText||'').match(/^([^\n•]+)\s*•/m);return m?m[1].trim():'createur';}function filtrer(){var p1=document.getElementById('p1');if(!p1)return;p1.querySelectorAll('.wa-btn').forEach(function(wa){var card=wa.closest('div[style*="border-radius"]')||wa.parentElement;if(!card)return;var txt=(card.innerText||'').toLowerCase();if(catAct==='Tout')card.style.display='';else if(catAct==='Abonnements'){var isSub=localStorage.getItem('dt_sub_'+getCh(card).toLowerCase())==='1';card.style.display=isSub?'':'none';}else{var l=mots[catAct]||[];card.style.display=l.some(function(w){return txt.indexOf(w)!==-1;})?'':'none';}});}setInterval(function(){actualiserVuesGains();var estAcc=document.getElementById('t1')&&document.getElementById('t1').classList.contains('act'),estG=document.getElementById('t3')&&document.getElementById('t3').classList.contains('act'),cb=document.getElementById('dt-cats');if(cb)cb.style.display=estAcc?'flex':'none';var sg=document.getElementById('gains-section'),ag=document.getElementById('p3');if(ag)ag.style.display='none';if(sg)sg.style.display=estG?'block':'none';var notifs=[],p1=document.getElementById('p1');if(p1)p1.querySelectorAll('.wa-btn').forEach(function(wa){var box=wa.parentElement;if(!box||box.id==='playerBox')return;var ch=getCh(box),k='dt_sub_'+ch.toLowerCase(),isSub=localStorage.getItem(k)==='1';if(isSub&&notifs.indexOf(ch)===-1)notifs.push(ch);var sub=box.querySelector('.dt-sub-btn');if(!sub){sub=document.createElement('button');sub.className='dt-sub-btn';box.insertBefore(sub,wa);}sub.innerHTML=isSub?'🔔 Abonné':'S\'abonner';sub.style.cssText='display:inline-block;margin:6px 0 8px 0;padding:6px 14px;border:none;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;'+(isSub?'background:#334155;color:#fff':'background:#ffffff;color:#0f172a');sub.onclick=function(e){e.stopPropagation();localStorage.setItem(k,localStorage.getItem(k)!=='1'?'1':'0');filtrer();};});var bg=document.getElementById('dt-bell-badge'),ls=document.getElementById('dt-notif-list');if(bg&&ls&&notifs.length>0){bg.innerText=notifs.length;bg.style.display='inline-block';ls.innerHTML=notifs.map(function(c){return '<div style="padding:4px 0;border-bottom:1px solid #1e293b">🎬 <strong>'+c+'</strong> a des vidéos disponibles sur Dechaki Tube !</div>';}).join('');}},500);})();
+</script>
