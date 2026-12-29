@@ -391,38 +391,6 @@ setInterval(function(){
     }
   });
 }, 1000);
-</script><div id="gains-section" style="display:none;padding:16px 16px 110px 16px;color:#fff;font-family:sans-serif">
-  <h2 style="color:#facc15;margin-bottom:8px">💰 Programme Partenaire Dechaki Tube</h2>
-  <p style="font-size:14px;color:#cbd5e1;margin-bottom:16px">Monétisez vos vidéos grâce aux revenus publicitaires de la plateforme.</p>
-  <div style="background:#1e293b;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #334155">
-    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
-      <span>Étape 1 : Débloquer la monétisation</span>
-      <span id="vues-statut" style="color:#4ade80;font-weight:bold">0 / 5 000 vues</span>
-    </div>
-    <div style="background:#0f172a;height:10px;border-radius:5px;overflow:hidden">
-      <div id="barre-vues" style="background:#22c55e;width:2%;height:100%"></div>
-    </div>
-    <p style="font-size:12px;color:#94a3b8;margin-top:8px">🛡️ Anti-triche : 1 compte = 1 vue validée après 60 secondes de visionnage.</p>
-  </div>
-  <div style="background:#1e293b;padding:14px;border-radius:10px;margin-bottom:14px;border:1px solid #334155">
-    <div style="font-size:13px;color:#94a3b8">Solde disponible</div>
-    <div id="solde-fcfa" style="font-size:26px;font-weight:bold;color:#facc15;margin:4px 0">0 FCFA</div>
-    <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px">Tarif : <strong>300 FCFA / 1 000 vues</strong> après activation • Retrait min. : <strong>2 000 FCFA</strong></div>
-    <select id="moyen-paiement" onchange="changerPlaceholder()" style="width:100%;padding:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;margin-bottom:10px">
-      <option value="Wave">Wave (Côte d'Ivoire)</option>
-      <option value="Orange Money">Orange Money</option>
-      <option value="MTN MoMo">MTN MoMo</option>
-      <option value="PayPal">PayPal (International / Étranger)</option>
-    </select>
-    <input id="numero-paiement" type="text" placeholder="Numéro Mobile Money (ex: 0700000000)" style="width:100%;padding:10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;margin-bottom:10px;box-sizing:border-box" />
-    <button onclick="demanderRetrait()" style="width:100%;padding:12px;background:#eab308;color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer">Demander un retrait (Payé le 20 du mois)</button>
-    <p id="message-retrait" style="font-size:12px;color:#f87171;margin-top:8px"></p>
-  </div>
-</div>
-<script>
-function changerPlaceholder(){var m=document.getElementById('moyen-paiement').value,c=document.getElementById('numero-paiement');c.placeholder=(m==='PayPal')?"Adresse e-mail PayPal (ex: nom@email.com)":"Numéro Mobile Money (ex: 0700000000)";}
-function actualiserVuesGains(){var t=0,p=document.getElementById('p1')||document.body,m=(p.innerText||"").match(/(\d+)\s*vue\(s\)/g);if(m)m.forEach(function(x){t+=parseInt(x,10)||0;});var l=document.getElementById('vues-statut'),b=document.getElementById('barre-vues'),s=document.getElementById('solde-fcfa');if(l)l.innerText=t+" / 5 000 vues";if(b)b.style.width=Math.min(100,Math.max(2,(t/5000)*100))+"%";var g=(t>5000)?Math.floor(((t-5000)/1000)*300):0;if(s)s.innerText=g+" FCFA";return{totalVues:t,gains:g};}
-function demanderRetrait(){var i=actualiserVuesGains(),c=document.getElementById('numero-paiement').value.trim(),m=document.getElementById('moyen-paiement').value,msg=document.getElementById('message-retrait');if(i.totalVues<5000||i.gains<2000){msg.style.color='#f87171';msg.innerText="Minimum de 5 000 vues + 2 000 FCFA requis avant de demander un retrait.";return;}if(m==='PayPal'&&c.indexOf('@')===-1){msg.style.color='#f87171';msg.innerText="Veuillez entrer une adresse e-mail PayPal valide.";return;}if(m!=='PayPal'&&c.length<8){msg.style.color='#f87171';msg.innerText="Veuillez entrer un numéro "+m+" valide.";return;}var ch=(document.getElementById('t5')?document.getElementById('t5').innerText.trim():"Créateur"),txt="💰 DEMANDE DE RETRAIT DECHAKI TUBE\n• Chaîne : "+ch+"\n• Vues totales : "+i.totalVues+" vues\n• Montant : "+i.gains+" FCFA\n• Moyen : "+m+"\n• Compte/Numéro : "+c,waUrl="https://"+"wa.me/2250556414337?text="+encodeURIComponent(txt);msg.style.color='#4ade80';msg.innerText="✅ Redirection vers WhatsApp...";window.open(waUrl,"_blank");}
 </script>(function() {
   var watchedDevices = JSON.parse(localStorage.getItem("dt_anti_cheat_v1") || "{}");
 
