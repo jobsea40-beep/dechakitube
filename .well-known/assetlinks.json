@@ -1,8 +1,12 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "io.github.jobsea40_beep.twa",
-    "sha256_cert_fingerprints": ["52:05:06:78:54:B0:71:4C:6A:95:71:3F:33:13:B4:BF:FF:01:E7:02:EE:FE:39:E6:BE:3F:EF:EE:73:38:08:47"]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.jobsea40_beep.twa",
+      "sha256_cert_fingerprints": [
+        "E3:2F:7B:13:C4:77:B8:EA:F6:0E:02:9D:13:BF:8A:86:28:8C:D5:47:2E:DA:83:43:33:AD:74:36:0F:2B:0B:AF"
+      ]
+    }
   }
-}]
+]
