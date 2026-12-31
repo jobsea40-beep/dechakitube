@@ -71,7 +71,13 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js');});}
 </script>
-</head><body>
+</head><body><link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+  
 <header>
   <div class="top">
     <div class="logo" onclick="go(2)">Dechaki <span class="red">Tube</span></div>
