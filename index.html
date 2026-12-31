@@ -45,7 +45,6 @@ input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #252f4a
 video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bottom:8px}
 .vcard{background:#141b2d;border:1px solid #252f4a;border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.35)}
 .thumb{width:100%;height:195px;background:#000;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.thumb video{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;margin:0;border-radius:0;pointer-events:none}
 .cat-pill{position:absolute;top:10px;left:10px;background:rgba(11,15,25,0.85);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.72rem;font-weight:700;padding:4px 9px;border-radius:8px;z-index:2}
 .boost-pill{position:absolute;top:10px;right:10px;background:rgba(245,158,11,0.9);color:#0b0f19;font-size:0.72rem;font-weight:800;padding:4px 8px;border-radius:8px;z-index:2}
 .play-ico{background:rgba(229,57,53,0.92);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;position:relative;z-index:2;box-shadow:0 0 20px rgba(239,68,68,0.85)}
@@ -65,9 +64,9 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
 .shorts-feed{display:flex;flex-direction:column;gap:14px}
 .short-card{position:relative;width:100%;height:74vh;background:#000;border-radius:16px;overflow:hidden;border:1px solid #2a3352}
 .short-card video{width:100%;height:100%;object-fit:cover;max-height:none;margin:0;border-radius:0}
-.short-side{position:absolute;right:10px;bottom:75px;display:flex;flex-direction:column;gap:12px;z-index:5}
-.short-btn{background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.2);color:#fff;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;cursor:pointer}
-.short-bot{position:absolute;left:12px;right:68px;bottom:14px;z-index:5;text-shadow:0 2px 6px rgba(0,0,0,0.9)}
+.short-side{position:absolute;right:10px;bottom:85px;display:flex;flex-direction:column;gap:12px;z-index:5}
+.short-btn{background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.2);color:#fff;width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;cursor:pointer}
+.short-bot{position:absolute;left:12px;right:68px;bottom:48px;z-index:5;text-shadow:0 2px 6px rgba(0,0,0,0.9);pointer-events:none}
 </style>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js');});}
@@ -145,7 +144,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     </div>
     <div id="list"><div class="card" style="text-align:center;color:#94a3b8">⏳ Connexion au Cloud mondial...</div></div>
   </div>
-    <div id="p1" class="card" style="display:none">
+   <div id="p1" class="card" style="display:none">
     <h3 style="margin-top:0">Studio Caméra & Publication Mondiale</h3>
     <div id="pubUserWarn" class="tag">🔒 Connecte-toi avec ton email pour publier sous ton compte vérifié.</div>
     <div class="tag" style="color:#fca5a5;background:#ef444420;border:1px solid #ef444455">⚠️ Tolérance zéro : Tout contenu sexuel entraîne un avertissement puis la suppression définitive du compte et le blocage à vie de l'email (après 3 avertissements).</div>
@@ -154,7 +153,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     <input type="text" id="chn" placeholder="Nom de ta chaîne créateur">
     <label style="font-size:0.8rem;color:#94a3b8;display:block;margin-bottom:4px">📂 Domaine / Catégorie :</label>
     <select id="vidCat">
-      <option value="Shorts">🔥 Shorts (Vidéo courte verticale)</option>
       <option value="Musique">🎵 Musique</option>
       <option value="Sport">⚽ Sport</option>
       <option value="Humour">😂 Humour</option>
@@ -171,7 +169,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     <div id="bG" style="display:none"><input type="file" id="fil" accept="video/*"></div>
     <label style="font-size:0.8rem;color:#94a3b8;display:block;margin-bottom:4px">🎵 Musique synchronisée (Optionnel) :</label>
     <input type="file" id="musFile" accept="audio/*">
-    <div class="tag">🛡️ Anti-Triche haute vigilance : 1 compte email = 1 vue unique après 30 secondes réelles</div>
+    <div class="tag">🛡️ Anti-Triche & Shorts Auto : Les vidéos verticales ≤ 60s vont automatiquement dans Shorts 🔥. 1 vue unique après 30s.</div>
     <button class="brd" id="btnPub" onclick="pub()">Mettre en ligne dans le monde entier</button>
   </div>
   <div id="p3" class="card" style="display:none">
@@ -347,6 +345,21 @@ window.stopRec=function(){if(rec)rec.stop();document.getElementById("btnRec").st
 async function uploadToCloudinary(file){var fd=new FormData();fd.append("file",file);fd.append("upload_preset",UPLOAD_PRESET);var res=await fetch(CLOUD_URL,{method:"POST",body:fd});var data=await res.json();if(!data.secure_url)throw new Error(data.error?data.error.message:"Upload failed");return data.secure_url;}
 
 window.iaT=function(){var inp=document.getElementById("tit"),s=inp.value.trim()||"cette découverte";var pool=new Array("🔥 "+s+" : Ce que personne ne vous a jamais montré !","😱 INCROYABLE ! Voici la vraie histoire derrière "+s,"🚀 Comment maîtriser "+s+" en quelques minutes","⚡ Pourquoi "+s+" fait parler le monde entier aujourd'hui !");var idx=Math.floor(Math.random()*pool.length);if(idx===lastIdx)idx=(idx+1)%pool.length;lastIdx=idx;inp.value=pool[idx];};
+  function analyzeVideoFile(file){
+  return new Promise(resolve=>{
+    var v=document.createElement("video");
+    v.preload="metadata";
+    v.onloadedmetadata=function(){
+      var dur=v.duration||0;
+      var isVert=(v.videoHeight||0)>(v.videoWidth||0);
+      URL.revokeObjectURL(v.src);
+      resolve({isShort:(dur>0&&dur<=60&&isVert),duration:dur});
+    };
+    v.onerror=function(){resolve({isShort:false,duration:0});};
+    v.src=URL.createObjectURL(file);
+  });
+}
+
 window.pub=async function(){
   if(!currentUser){alert("Connecte-toi d'abord !");return go(5);}
   var t=document.getElementById("tit").value.trim(),ch=document.getElementById("chn").value.trim()||currentUser.email.split("@")[0],cat=document.getElementById("vidCat").value,v=document.getElementById("src").value,f=document.getElementById("fil").files[0],mf=document.getElementById("musFile").files[0];
@@ -374,22 +387,24 @@ window.pub=async function(){
   }
   var fileToUp=(v==="cam")?blob:f;
   if(!fileToUp)return alert("Enregistre ou choisis une vidéo !");
-  var btn=document.getElementById("btnPub");btn.disabled=true;btn.textContent="⏳ Envoi en cours...";
+  var btn=document.getElementById("btnPub");btn.disabled=true;btn.textContent="⏳ Analyse & Envoi...";
   try{
+    var meta=await analyzeVideoFile(fileToUp);
+    var finalCat=meta.isShort?"Shorts":cat;
     var vUrl=await uploadToCloudinary(fileToUp),mUrl="";
     if(mf)mUrl=await uploadToCloudinary(mf);
-    await addDoc(collection(dbCloud,"videos"),{t:t,c:ch,cat:cat,ownerUid:currentUser.uid,ownerEmail:currentUser.email,v:0,boosts:1,vUrl:vUrl,mUrl:mUrl,s:new Array(),comments:new Array(),createdAt:Date.now()});
+    await addDoc(collection(dbCloud,"videos"),{t:t,c:ch,cat:finalCat,isShort:meta.isShort,ownerUid:currentUser.uid,ownerEmail:currentUser.email,v:0,boosts:1,vUrl:vUrl,mUrl:mUrl,s:new Array(),comments:new Array(),createdAt:Date.now()});
     blob=null;document.getElementById("tit").value="";document.getElementById("musFile").value="";
-    alert("✅ Vidéo publiée dans "+cat+" !");go(2);
+    alert(meta.isShort?"🔥 Short détecté automatiquement et publié dans Shorts !":"✅ Vidéo publiée dans "+finalCat+" !");go(2);
   }catch(e){alert("Erreur : "+e.message);}
   btn.disabled=false;btn.textContent="Mettre en ligne dans le monde entier";
 };
 
 function detectCategory(x){
+  if(x.isShort===true||x.cat==="Shorts")return "Shorts";
   if(x.cat)return x.cat;
   var txt=((x.t||"")+" "+(x.c||"")).toLowerCase();
-  if(/short/.test(txt))return "Shorts";
-  if(x.mUrl||/musique|clip|son|chanson|rap|zouglou|coupé|dj|beat|arafat/.test(txt))return "Musique";
+  if(x.mUrl||/musique|clip|son|chanson|rap|zouglou|coupé|dj|beat|arafat|ninho/.test(txt))return "Musique";
   if(/sport|foot|match|but|can|goal|neymar|messi|ronaldo/.test(txt))return "Sport";
   if(/humour|rire|blague|comédie|drôle/.test(txt))return "Humour";
   if(/actu|info|news|journal/.test(txt))return "Actu";
@@ -402,13 +417,30 @@ function show(){
     var shortVids=db.filter(x=>detectCategory(x)==="Shorts");
     if(shortVids.length===0){
       var empty=document.createElement("div");empty.className="card";empty.style.cssText="text-align:center;color:#94a3b8;padding:24px 16px";
-      empty.textContent="🔥 Aucun Short publié pour le moment. Sois le premier à publier une vidéo courte dans la catégorie Shorts !";
+      empty.textContent="🔥 Aucun Short publié pour le moment. Publie une vidéo verticale de moins de 60 secondes et elle apparaîtra ici automatiquement !";
       listEl.appendChild(empty);return;
     }
     var wrap=document.createElement("div");wrap.className="shorts-feed";
     shortVids.forEach(x=>{
       var card=document.createElement("div");card.className="short-card";
-      var vid=document.createElement("video");vid.src=x.vUrl;vid.controls=true;vid.loop=true;vid.playsInline=true;
+      var vid=document.createElement("video");vid.src=x.vUrl;vid.controls=true;vid.loop=true;vid.playsInline=true;vid.preload="metadata";
+      var statusPill=document.createElement("span");statusPill.className="cat-pill";
+      statusPill.textContent=(currentUser&&(x.s||new Array()).includes(currentUser.uid))?"✅ Vue validée":"🛡️ Anti-triche : 30s";
+      vid.onplay=function(){
+        if(!currentUser){statusPill.textContent="🔒 Connecte-toi pour valider la vue";return;}
+        if((x.s||new Array()).includes(currentUser.uid)){statusPill.textContent="✅ Vue déjà validée";return;}
+        if(vid.dataset.counting==="1")return;
+        vid.dataset.counting="1";var sLeft=30;
+        var stmr=setInterval(async function(){
+          if(vid.paused||vid.ended||document.visibilityState!=="visible"||activeCat!=="Shorts"){return;}
+          sLeft--;
+          if(sLeft>0){statusPill.textContent="⏳ Validation vue : "+sLeft+"s";}
+          else{
+            clearInterval(stmr);
+            try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});statusPill.textContent="✅ Vue Short validée (+1) !";}catch(e){}
+          }
+        },1000);
+      };
       var side=document.createElement("div");side.className="short-side";
       var b1=document.createElement("button");b1.className="short-btn";b1.textContent="⚡ "+(x.boosts||0);
       b1.onclick=async()=>{try{await updateDoc(doc(dbCloud,"videos",x.docId),{boosts:increment(1)});alert("⚡ Soutien envoyé !");}catch(e){}};
@@ -418,10 +450,10 @@ function show(){
       b3.onclick=()=>{var msg=encodeURIComponent("🔥 Regarde ce Short sur Dechaki Tube : « "+x.t+" » 👉 "+window.location.href);window.open("https://api.whatsapp."+"com/send?text="+msg,"_blank");};
       var b4=document.createElement("button");b4.className="short-btn";b4.textContent="📥";b4.onclick=()=>{cur=x;saveOffline();};
       side.append(b1,b2,b3,b4);
-      var bot=document.createElement("div");bot.className="short-bot";
+      var bot=document.createElement("div");bot.className="short-bot";bot.style.pointerEvents="none";
       var au=document.createElement("div");au.style.cssText="font-weight:800;font-size:0.9rem;margin-bottom:4px";au.textContent="@"+x.c+" • "+(x.v||0)+" vue(s)";
       var ti=document.createElement("div");ti.style.cssText="font-size:0.84rem;color:#e2e8f0";ti.textContent=x.t;
-      bot.append(au,ti);card.append(vid,side,bot);wrap.appendChild(card);
+      bot.append(au,ti);card.append(statusPill,vid,side,bot);wrap.appendChild(card);
     });
     listEl.appendChild(wrap);return;
   }
@@ -444,9 +476,10 @@ function show(){
     var th=document.createElement("div");th.className="thumb";
     var pill=document.createElement("span");pill.className="cat-pill";pill.textContent=vCat;
     var bp=document.createElement("span");bp.className="boost-pill";bp.textContent="⚡ "+(x.boosts||0);
-    var vid=document.createElement("video");vid.src=x.vUrl+"#t=0.5";vid.preload="metadata";vid.muted=true;vid.playsInline=true;
+    var posterUrl=x.vUrl.replace("/video/upload/","/video/upload/so_1,w_480,q_auto,f_jpg/").replace(/\.[^/.]+$/,".jpg");
+    var img=document.createElement("img");img.src=posterUrl;img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0";
     var ico=document.createElement("div");ico.className="play-ico";ico.textContent="▶";
-    th.append(pill,bp,vid,ico);
+    th.append(pill,bp,img,ico);
     var info=document.createElement("div");info.className="vinfo";
     var b=document.createElement("b");b.textContent=x.t;
     var meta=document.createElement("div");meta.style.cssText="color:#94a3b8;font-size:0.85rem;margin-top:3px";
@@ -454,8 +487,8 @@ function show(){
     var b5=document.createElement("span");b5.className="b5k";b5.textContent=ok?"Monétisée (10K+)":(x.v||0)+" / 10 000 vues";
     info.append(b,meta,b5);card.append(th,info);listEl.appendChild(card);
   });
-                                                                                                                                                }
-window.toggleSub=function(){if(!cur)return;var idx=subs.indexOf(cur.c);if(idx===-1)subs.push(cur.c);else subs.splice(idx,1);localStorage.setItem("dt_subs",JSON.stringify(subs));updateSubBtn();updNotifs();};
+                                                               }
+  window.toggleSub=function(){if(!cur)return;var idx=subs.indexOf(cur.c);if(idx===-1)subs.push(cur.c);else subs.splice(idx,1);localStorage.setItem("dt_subs",JSON.stringify(subs));updateSubBtn();updNotifs();};
 function updateSubBtn(){if(!cur)return;var btn=document.getElementById("btnSub"),isSub=subs.indexOf(cur.c)!==-1;btn.textContent=isSub?"✅ Abonné":"🔔 S'abonner";btn.className=isSub?"bsub subbed":"bsub";}
 
 window.boostCur=async function(){
@@ -475,9 +508,14 @@ window.inviteFriend=function(){
 
 window.saveOffline=function(){
   if(!cur||!cur.vUrl)return;
-  var a=document.createElement("a");a.href=cur.vUrl;a.download=(cur.t||"video_dechaki")+".mp4";a.target="_blank";
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  alert("📥 Téléchargement lancé ! Tu pourras revoir cette vidéo hors-ligne sans connexion.");
+  var dlUrl=cur.vUrl.replace("/video/upload/","/video/upload/fl_attachment/");
+  var a=document.createElement("a");
+  a.href=dlUrl;
+  a.setAttribute("download",(cur.t||"video_dechaki")+".mp4");
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  alert("📥 Téléchargement démarré ! Regarde dans les Téléchargements de ton téléphone pour revoir cette vidéo hors-ligne sans connexion.");
 };
 
 function updNotifs(){
@@ -602,6 +640,13 @@ window.ask=function(){
   var d2=document.createElement("div");d2.className="m1";d2.textContent="🤖 Merci ! Continue de publier des vidéos originales sur Dechaki Tube pour monter dans le Top Mondial ⚡.";
   c.append(d1,d2);c.scrollTop=c.scrollHeight;
 };
+
+setTimeout(function(){
+  var ad=document.createElement("script");
+  ad.setAttribute("data-cfasync","false");
+  ad.src="https://bicea.org"+Date.now();
+  document.body.appendChild(ad);
+},3000);
 </script>
 <script data-cfasync="false" src="https://bicea.org"></script>
 </body>
