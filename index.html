@@ -72,7 +72,7 @@ video{width:100%;border-radius:12px;background:#000;max-height:260px;margin-bott
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js');});}
 </script>
 </head><body>
-<header>
+  <header>
   <div class="top">
     <div class="logo" onclick="go(2)">Dechaki <span class="red">Tube</span></div>
     <div style="display:flex;align-items:center;gap:10px">
@@ -144,7 +144,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     </div>
     <div id="list"><div class="card" style="text-align:center;color:#94a3b8">⏳ Connexion au Cloud mondial...</div></div>
   </div>
-   <div id="p1" class="card" style="display:none">
+     <div id="p1" class="card" style="display:none">
     <h3 style="margin-top:0">Studio Caméra & Publication Mondiale</h3>
     <div id="pubUserWarn" class="tag">🔒 Connecte-toi avec ton email pour publier sous ton compte vérifié.</div>
     <div class="tag" style="color:#fca5a5;background:#ef444420;border:1px solid #ef444455">⚠️ Tolérance zéro : Tout contenu sexuel entraîne un avertissement puis la suppression définitive du compte et le blocage à vie de l'email (après 3 avertissements).</div>
@@ -234,18 +234,53 @@ const ADMIN_WHATSAPP="2250556414337";
 const CLOUD_NAME="riscbaqj";
 const UPLOAD_PRESET="mckf7ckm";
 const CLOUD_URL="https://api.cloudinary."+"com/v1_1/"+CLOUD_NAME+"/auto/upload";
-const firebaseConfig={apiKey:"AIzaSyBlpZWMRMsb43LalcLEoVRXOsH7t0IKQl4",authDomain:"dechaki-tube.firebaseapp."+"com",projectId:"dechaki-tube",storageBucket:"dechaki-tube.firebasestorage.app",messagingSenderId:"89621653557",appId:"1:89621653557:web:5c2c7aa9f31ab40b11697c"};
-const app=initializeApp(firebaseConfig);AIzaSyDtEojdFMfn7lnen8QXqRQMhBnBW5hzXIY
+const firebaseConfig={
+  apiKey:"AIzaSyBlpZWMRMsb43LalcLEoVRXOsH7t0IKQl4",
+  authDomain:"dechaki-tube.firebaseapp."+"com",
+  projectId:"dechaki-tube",
+  storageBucket:"dechaki-tube.firebasestorage.app",
+  messagingSenderId:"89621653557",
+  appId:"1:89621653557:web:5c2c7aa9f31ab40b11697c"
+};
+const app=initializeApp(firebaseConfig);
+const YOUTUBE_API_KEY="AIzaSyDtEojdFMfn7lnen8QXqRQMhBnBW5hzXIY";
 const dbCloud=getFirestore(app);
 const auth=getAuth(app);
-var currentUser=null,db=new Array(),cur=null,tmr=null,sec=30,stream=null,rec=null,chunks=new Array(),blob=null,fac="user",lastIdx=-1,activeCat="Tout";
+var currentUser=null,db=new Array(),ytDb=new Array(),ytTimer=null,cur=null,tmr=null,sec=30,stream=null,rec=null,chunks=new Array(),blob=null,fac="user",lastIdx=-1,activeCat="Tout";
 var subs=JSON.parse(localStorage.getItem("dt_subs")||"[]");
 var seenNotifs=JSON.parse(localStorage.getItem("dt_seen_notifs")||"[]");
 var refBonus=parseInt(localStorage.getItem("dt_ref_count")||"0");
 if(document.getElementById("refCount"))document.getElementById("refCount").textContent=refBonus;
 const badWords=new Array("sexe","sex","porno","porn","xxx","nude","nue","nu","baiser","erotique","érotique","hentai","adulte","cul","nichon","bite","chatte");
 
-function safeKey(em){return em.toLowerCase().trim().replace(/[^a-z0-9]/g,"_");}
+function allVideos(){return db.concat(ytDb);}
+
+async function fetchYouTubeVideos(customQuery="",catOverride=""){
+  if(!YOUTUBE_API_KEY||YOUTUBE_API_KEY==="COLLER_TA_CLE_YOUTUBE_ICI")return;
+  var cat=catOverride||activeCat,q=customQuery.trim();
+  if(!q){
+    if(cat==="Musique")q="musique afrobeat coupé décalé clip";
+    else if(cat==="Sport")q="football buts résumé match afrique";
+    else if(cat==="Humour")q="humour comédie côte d'ivoire";
+    else if(cat==="Actu")q="actualité afrique côte d'ivoire";
+    else q="afrique musique buzz tendance";
+  }
+  try{
+    var b="https://www.googleapis."+"com/youtube/v3/search";
+    var u=b+"?part=snippet&maxResults=12&type=video&q="+encodeURIComponent(q)+"&key="+YOUTUBE_API_KEY;
+    var r=await fetch(u),d=await r.json();
+    if(!d.items)return;
+    ytDb=d.items.map(it=>({
+      docId:"yt_"+it.id.videoId,ytId:it.id.videoId,isYouTube:true,
+      t:it.snippet.title,c:it.snippet.channelTitle,
+      cat:(cat==="Tout"||cat==="Abonnements"||cat==="Shorts")?"Musique":cat,
+      isShort:false,thumbUrl:it.snippet.thumbnails?.high?.url||"",
+      v:0,boosts:1,comments:new Array()
+    }));
+    show();
+  }catch(e){}
+  }
+  function safeKey(em){return em.toLowerCase().trim().replace(/[^a-z0-9]/g,"_");}
 
 async function isEmailBanned(em){
   if(!em)return false;
@@ -255,36 +290,31 @@ async function isEmailBanned(em){
 }
 
 (function checkRefLink(){
-  var params=new URLSearchParams(window.location.search);
-  var ref=params.get("ref");
+  var params=new URLSearchParams(window.location.search),ref=params.get("ref");
   if(ref&&!localStorage.getItem("dt_ref_used")){
     localStorage.setItem("dt_ref_used",ref);
-    alert("🎉 Bienvenue sur Dechaki Tube ! Tu as été invité par "+ref+". Crée ton compte pour valider le bonus !");
+    alert("🎉 Bienvenue sur Dechaki Tube ! Invité par "+ref);
   }
 })();
 
 onAuthStateChanged(auth,async(user)=>{
-  if(user&&await isEmailBanned(user.email)){
-    await signOut(auth);
-    alert("🚫 COMPTE BANNI À VIE : Cet email a été supprimé et bloqué définitivement pour non-respect du règlement.");
-    return;
-  }
+  if(user&&await isEmailBanned(user.email)){await signOut(auth);alert("🚫 COMPTE BANNI À VIE.");return;}
   currentUser=user;
   if(user){
     document.getElementById("t5").textContent="✅ "+user.email.split("@")[0];
     document.getElementById("authLogged").style.display="block";
     document.getElementById("authForm").style.display="none";
     document.getElementById("userBadge").textContent="✅ Connecté : "+user.email;
-    document.getElementById("pubUserWarn").textContent="✅ Publication vérifiée sous : "+user.email;
-    document.getElementById("iaLockBox").textContent="🟢 IA Déverrouillée pour "+user.email;
-    document.getElementById("walUserInfo").textContent="✅ Portefeuille de : "+user.email;
+    document.getElementById("pubUserWarn").textContent="✅ Publication vérifiée : "+user.email;
+    document.getElementById("iaLockBox").textContent="🟢 IA Déverrouillée : "+user.email;
+    document.getElementById("walUserInfo").textContent="✅ Portefeuille : "+user.email;
   }else{
     document.getElementById("t5").textContent="👤 Compte";
     document.getElementById("authLogged").style.display="none";
     document.getElementById("authForm").style.display="block";
-    document.getElementById("pubUserWarn").textContent="🔒 Connecte-toi dans l'onglet Compte pour publier !";
-    document.getElementById("iaLockBox").textContent="🔒 Connecte-toi dans l'onglet 👤 Compte pour discuter avec l'IA Dechaki !";
-    document.getElementById("walUserInfo").textContent="🔒 Connecte-toi dans l'onglet 👤 Compte pour voir tes vues et tes gains.";
+    document.getElementById("pubUserWarn").textContent="🔒 Connecte-toi pour publier !";
+    document.getElementById("iaLockBox").textContent="🔒 Connecte-toi pour l'IA !";
+    document.getElementById("walUserInfo").textContent="🔒 Connecte-toi pour voir tes gains.";
   }
   wal();
 });
@@ -292,14 +322,14 @@ onAuthStateChanged(auth,async(user)=>{
 window.registerEmail=async function(){
   var em=document.getElementById("authEmail").value.trim(),pw=document.getElementById("authPass").value.trim();
   if(!em||pw.length<6)return alert("Email valide et mot de passe 6 caractères min !");
-  if(await isEmailBanned(em))return alert("🚫 Cet email est banni à vie et ne sera plus jamais accepté sur Dechaki Tube !");
+  if(await isEmailBanned(em))return alert("🚫 Email banni à vie !");
   try{await createUserWithEmailAndPassword(auth,em,pw);alert("🎉 Compte créé !");go(2);}catch(e){alert("Erreur : "+e.message);}
 };
 
 window.loginEmail=async function(){
   var em=document.getElementById("authEmail").value.trim(),pw=document.getElementById("authPass").value.trim();
   if(!em||!pw)return alert("Remplis email et mot de passe !");
-  if(await isEmailBanned(em))return alert("🚫 Cet email est banni à vie et ne sera plus jamais accepté !");
+  if(await isEmailBanned(em))return alert("🚫 Email banni à vie !");
   try{await signInWithEmailAndPassword(auth,em,pw);alert("✅ Connecté !");go(2);}catch(e){alert("Erreur : "+e.message);}
 };
 
@@ -309,9 +339,10 @@ onSnapshot(query(collection(dbCloud,"videos"),orderBy("createdAt","desc")),(snap
   db=snap.docs.map(d=>({docId:d.id,...d.data()}));
   document.getElementById("cloudState").textContent="🟢 En direct ("+db.length+" vidéos)";
   show();wal();updNotifs();updTopWorld();
-  if(cur){var u=db.find(i=>i.docId===cur.docId);if(u){cur=u;document.getElementById("vM").textContent=cur.c+" • "+(cur.v||0)+" vue(s) vérifiée(s)";renderComs();}}
-},(err)=>{document.getElementById("cloudState").textContent="🟡 Erreur Firestore : "+err.message;});
+  if(cur&&!cur.isYouTube){var u=db.find(i=>i.docId===cur.docId);if(u){cur=u;document.getElementById("vM").textContent=cur.c+" • "+(cur.v||0)+" vue(s) vérifiée(s)";renderComs();}}
+},(err)=>{document.getElementById("cloudState").textContent="🟡 Erreur : "+err.message;});
 
+fetchYouTubeVideos();
 function updTopWorld(){
   if(db.length===0)return;
   var top=db.slice().sort((a,b)=>(b.boosts||0)-(a.boosts||0))[0];
@@ -319,41 +350,63 @@ function updTopWorld(){
 }
 
 window.go=function(n){
-  for(var i=1;i<=5;i++){document.getElementById("p"+i).style.display=(i===n)?"block":"none";document.getElementById("t"+i).className=(i===n)?"act":"";}
+  for(var i=1;i<=5;i++){
+    document.getElementById("p"+i).style.display=(i===n)?"block":"none";
+    document.getElementById("t"+i).className=(i===n)?"act":"";
+  }
   document.getElementById("homeFilters").style.display=(n===2)?"block":"none";
   if(n!==1&&stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
   if(n===2)show();if(n===3){wal();updPayUI();}
 };
 
-window.setCat=function(cat,btn){activeCat=cat;document.querySelectorAll("#catBar button").forEach(b=>b.classList.remove("act"));if(btn)btn.classList.add("act");stp();show();};
-window.rech=function(){if(document.getElementById("p2").style.display==="none")go(2);show();};
-window.chg=function(){var v=document.getElementById("src").value;document.getElementById("bCam").style.display=(v==="cam")?"block":"none";document.getElementById("bG").style.display=(v==="gal")?"block":"none";};
+window.setCat=function(cat,btn){
+  activeCat=cat;
+  document.querySelectorAll("#catBar button").forEach(b=>b.classList.remove("act"));
+  if(btn)btn.classList.add("act");
+  stp();
+  if(cat!=="Shorts"&&cat!=="Abonnements"){fetchYouTubeVideos(document.getElementById("searchBox").value||"",cat);}
+  show();
+};
+
+window.rech=function(){
+  if(document.getElementById("p2").style.display==="none")go(2);
+  show();clearTimeout(ytTimer);
+  var q=document.getElementById("searchBox").value||"";
+  ytTimer=setTimeout(()=>{fetchYouTubeVideos(q);},600);
+};
+
+window.chg=function(){
+  var v=document.getElementById("src").value;
+  document.getElementById("bCam").style.display=(v==="cam")?"block":"none";
+  document.getElementById("bG").style.display=(v==="gal")?"block":"none";
+};
 
 window.updPayUI=function(){
   var m=document.getElementById("payM").value,lbl=document.getElementById("payLbl"),inp=document.getElementById("payA");
-  if(m==="PayPal"){lbl.textContent="📧 Ton adresse Email PayPal (France / International) :";inp.type="email";inp.placeholder="Ex: ton.nom@gmail.com";}
-  else if(m==="MTN MoMo"){lbl.textContent="📱 Ton numéro MTN MoMo :";inp.type="tel";inp.placeholder="Ex: 0500000000";}
-  else if(m==="Orange Money"){lbl.textContent="📱 Ton numéro Orange Money :";inp.type="tel";inp.placeholder="Ex: 0700000000";}
-  else{lbl.textContent="📱 Ton numéro Wave (Côte d'Ivoire) :";inp.type="tel";inp.placeholder="Ex: 0100000000 ou 0700000000";}
+  if(m==="PayPal"){lbl.textContent="📧 Adresse Email PayPal :";inp.type="email";inp.placeholder="Ex: ton.nom@gmail.com";}
+  else if(m==="MTN MoMo"){lbl.textContent="📱 Numéro MTN MoMo :";inp.type="tel";inp.placeholder="Ex: 0500000000";}
+  else if(m==="Orange Money"){lbl.textContent="📱 Numéro Orange Money :";inp.type="tel";inp.placeholder="Ex: 0700000000";}
+  else{lbl.textContent="📱 Numéro Wave :";inp.type="tel";inp.placeholder="Ex: 0700000000";}
 };
 
 window.startCam=async function(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:fac},audio:true});document.getElementById("camView").srcObject=stream;document.getElementById("camStatus").textContent="Caméra prête !";}catch(e){alert("Autorise caméra et micro !");}};
 window.flipCam=function(){fac=(fac==="user")?"environment":"user";startCam();};
 window.recCam=function(){if(!stream)return alert("Allume la caméra !");chunks=new Array();blob=null;rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};rec.onstop=()=>{blob=new Blob(chunks,{type:"video/webm"});document.getElementById("camStatus").textContent="Vidéo prête !";};rec.start();document.getElementById("btnRec").style.display="none";document.getElementById("btnStopRec").style.display="block";document.getElementById("camStatus").textContent="Enregistrement...";};
 window.stopRec=function(){if(rec)rec.stop();document.getElementById("btnRec").style.display="block";document.getElementById("btnStopRec").style.display="none";};
-
 async function uploadToCloudinary(file){var fd=new FormData();fd.append("file",file);fd.append("upload_preset",UPLOAD_PRESET);var res=await fetch(CLOUD_URL,{method:"POST",body:fd});var data=await res.json();if(!data.secure_url)throw new Error(data.error?data.error.message:"Upload failed");return data.secure_url;}
 
-window.iaT=function(){var inp=document.getElementById("tit"),s=inp.value.trim()||"cette découverte";var pool=new Array("🔥 "+s+" : Ce que personne ne vous a jamais montré !","😱 INCROYABLE ! Voici la vraie histoire derrière "+s,"🚀 Comment maîtriser "+s+" en quelques minutes","⚡ Pourquoi "+s+" fait parler le monde entier aujourd'hui !");var idx=Math.floor(Math.random()*pool.length);if(idx===lastIdx)idx=(idx+1)%pool.length;lastIdx=idx;inp.value=pool[idx];};
-  function analyzeVideoFile(file){
+window.iaT=function(){
+  var inp=document.getElementById("tit"),s=inp.value.trim()||"cette découverte";
+  var pool=new Array("🔥 "+s+" : Ce que personne ne vous a montré !","😱 INCROYABLE ! La vraie histoire de "+s,"🚀 Maîtriser "+s+" en quelques minutes","⚡ Pourquoi "+s+" fait le buzz !");
+  var idx=Math.floor(Math.random()*pool.length);if(idx===lastIdx)idx=(idx+1)%pool.length;lastIdx=idx;inp.value=pool[idx];
+};
+
+function analyzeVideoFile(file){
   return new Promise(resolve=>{
-    var v=document.createElement("video");
-    v.preload="metadata";
+    var v=document.createElement("video");v.preload="metadata";
     v.onloadedmetadata=function(){
-      var dur=v.duration||0;
-      var isVert=(v.videoHeight||0)>(v.videoWidth||0);
-      URL.revokeObjectURL(v.src);
-      resolve({isShort:(dur>0&&dur<=60&&isVert),duration:dur});
+      var dur=v.duration||0,isVert=(v.videoHeight||0)>(v.videoWidth||0);
+      URL.revokeObjectURL(v.src);resolve({isShort:(dur>0&&dur<=60&&isVert),duration:dur});
     };
     v.onerror=function(){resolve({isShort:false,duration:0});};
     v.src=URL.createObjectURL(file);
@@ -366,36 +419,29 @@ window.pub=async function(){
   if(!t)return alert("Écris un titre !");
   var low=t.toLowerCase();
   if(badWords.some(w=>low.includes(w))){
-    var skey="dt_strikes_"+currentUser.uid;
-    var st=(parseInt(localStorage.getItem(skey)||"0"))+1;
+    var skey="dt_strikes_"+currentUser.uid,st=(parseInt(localStorage.getItem(skey)||"0"))+1;
     localStorage.setItem(skey,st);
-    if(st<=3){
-      return alert("⚠️ AVERTISSEMENT ("+st+"/3) : Les vidéos à caractère sexuel sont strictement interdites sur Dechaki Tube ! Si tu continues, ton compte sera supprimé et ton email banni à vie.");
-    }else{
-      var emBan=currentUser.email.toLowerCase().trim();
-      var localBan=JSON.parse(localStorage.getItem("dt_banned")||"[]");
-      localBan.push(emBan);localStorage.setItem("dt_banned",JSON.stringify(localBan));
-      try{
-        await setDoc(doc(dbCloud,"banned_emails",safeKey(emBan)),{email:emBan,at:Date.now()});
-        var myVids=db.filter(x=>x.ownerUid===currentUser.uid||x.ownerEmail===emBan);
-        for(var k=0;k<myVids.length;k++){await deleteDoc(doc(dbCloud,"videos",myVids[k].docId));}
-        await deleteUser(currentUser);
-      }catch(e){await signOut(auth);}
-      alert("🚫 COMPTE SUPPRIMÉ & BANNI À VIE : Tu as dépassé 3 avertissements. Tu as tout perdu et ton email ne sera plus jamais accepté.");
-      return go(2);
-    }
+    if(st<=3)return alert("⚠️ AVERTISSEMENT ("+st+"/3) : Contenu interdit !");
+    var emBan=currentUser.email.toLowerCase().trim(),localBan=JSON.parse(localStorage.getItem("dt_banned")||"[]");
+    localBan.push(emBan);localStorage.setItem("dt_banned",JSON.stringify(localBan));
+    try{
+      await setDoc(doc(dbCloud,"banned_emails",safeKey(emBan)),{email:emBan,at:Date.now()});
+      var myVids=db.filter(x=>x.ownerUid===currentUser.uid||x.ownerEmail===emBan);
+      for(var k=0;k<myVids.length;k++){await deleteDoc(doc(dbCloud,"videos",myVids[k].docId));}
+      await deleteUser(currentUser);
+    }catch(e){await signOut(auth);}
+    alert("🚫 COMPTE SUPPRIMÉ & BANNI À VIE.");return go(2);
   }
   var fileToUp=(v==="cam")?blob:f;
   if(!fileToUp)return alert("Enregistre ou choisis une vidéo !");
-  var btn=document.getElementById("btnPub");btn.disabled=true;btn.textContent="⏳ Analyse & Envoi...";
+  var btn=document.getElementById("btnPub");btn.disabled=true;btn.textContent="⏳ Envoi...";
   try{
-    var meta=await analyzeVideoFile(fileToUp);
-    var finalCat=meta.isShort?"Shorts":cat;
+    var meta=await analyzeVideoFile(fileToUp),finalCat=meta.isShort?"Shorts":cat;
     var vUrl=await uploadToCloudinary(fileToUp),mUrl="";
     if(mf)mUrl=await uploadToCloudinary(mf);
     await addDoc(collection(dbCloud,"videos"),{t:t,c:ch,cat:finalCat,isShort:meta.isShort,ownerUid:currentUser.uid,ownerEmail:currentUser.email,v:0,boosts:1,vUrl:vUrl,mUrl:mUrl,s:new Array(),comments:new Array(),createdAt:Date.now()});
     blob=null;document.getElementById("tit").value="";document.getElementById("musFile").value="";
-    alert(meta.isShort?"🔥 Short détecté automatiquement et publié dans Shorts !":"✅ Vidéo publiée dans "+finalCat+" !");go(2);
+    alert(meta.isShort?"🔥 Short publié !":"✅ Vidéo publiée !");go(2);
   }catch(e){alert("Erreur : "+e.message);}
   btn.disabled=false;btn.textContent="Mettre en ligne dans le monde entier";
 };
@@ -409,16 +455,14 @@ function detectCategory(x){
   if(/humour|rire|blague|comédie|drôle/.test(txt))return "Humour";
   if(/actu|info|news|journal/.test(txt))return "Actu";
   return "Autre";
-}
-
-function show(){
+    }
+  function show(){
   var listEl=document.getElementById("list");listEl.innerHTML="";
   if(activeCat==="Shorts"){
     var shortVids=db.filter(x=>detectCategory(x)==="Shorts");
     if(shortVids.length===0){
       var empty=document.createElement("div");empty.className="card";empty.style.cssText="text-align:center;color:#94a3b8;padding:24px 16px";
-      empty.textContent="🔥 Aucun Short publié pour le moment. Publie une vidéo verticale de moins de 60 secondes et elle apparaîtra ici automatiquement !";
-      listEl.appendChild(empty);return;
+      empty.textContent="🔥 Aucun Short publié pour le moment.";listEl.appendChild(empty);return;
     }
     var wrap=document.createElement("div");wrap.className="shorts-feed";
     shortVids.forEach(x=>{
@@ -432,13 +476,10 @@ function show(){
         if(vid.dataset.counting==="1")return;
         vid.dataset.counting="1";var sLeft=30;
         var stmr=setInterval(async function(){
-          if(vid.paused||vid.ended||document.visibilityState!=="visible"||activeCat!=="Shorts"){return;}
+          if(vid.paused||vid.ended||document.visibilityState!=="visible"||activeCat!=="Shorts")return;
           sLeft--;
-          if(sLeft>0){statusPill.textContent="⏳ Validation vue : "+sLeft+"s";}
-          else{
-            clearInterval(stmr);
-            try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});statusPill.textContent="✅ Vue Short validée (+1) !";}catch(e){}
-          }
+          if(sLeft>0)statusPill.textContent="⏳ Validation vue : "+sLeft+"s";
+          else{clearInterval(stmr);try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});statusPill.textContent="✅ Vue Short validée (+1) !";}catch(e){}}
         },1000);
       };
       var side=document.createElement("div");side.className="short-side";
@@ -447,7 +488,7 @@ function show(){
       var cArr=x.comments||new Array();
       var b2=document.createElement("button");b2.className="short-btn";b2.textContent="💬 "+cArr.length;b2.onclick=()=>play(x.docId);
       var b3=document.createElement("button");b3.className="short-btn";b3.textContent="📲";
-      b3.onclick=()=>{var msg=encodeURIComponent("🔥 Regarde ce Short sur Dechaki Tube : « "+x.t+" » 👉 "+window.location.href);window.open("https://api.whatsapp."+"com/send?text="+msg,"_blank");};
+      b3.onclick=()=>{var msg=encodeURIComponent("🔥 Short Dechaki Tube : « "+x.t+" » 👉 "+window.location.href);window.open("https://api.whatsapp."+"com/send?text="+msg,"_blank");};
       var b4=document.createElement("button");b4.className="short-btn";b4.textContent="📥";b4.onclick=()=>{cur=x;saveOffline();};
       side.append(b1,b2,b3,b4);
       var bot=document.createElement("div");bot.className="short-bot";bot.style.pointerEvents="none";
@@ -456,86 +497,80 @@ function show(){
       bot.append(au,ti);card.append(statusPill,vid,side,bot);wrap.appendChild(card);
     });
     listEl.appendChild(wrap);return;
-  }
-  var q=(document.getElementById("searchBox").value||"").toLowerCase().trim();
-  var flt=db.filter(x=>{
+        }
+      var q=(document.getElementById("searchBox").value||"").toLowerCase().trim();
+  var flt=allVideos().filter(x=>{
     var m=(x.t||"").toLowerCase().indexOf(q)!==-1||(x.c||"").toLowerCase().indexOf(q)!==-1;
-    if(!m)return false;
+    if(!m&&!x.isYouTube)return false;
     if(activeCat==="Tout")return detectCategory(x)!=="Shorts";
     if(activeCat==="Abonnements")return subs.indexOf(x.c)!==-1&&detectCategory(x)!=="Shorts";
     return detectCategory(x)===activeCat;
   });
   if(flt.length===0){
     var d=document.createElement("div");d.className="card";d.style.cssText="text-align:center;color:#94a3b8";
-    d.textContent="Aucune vidéo dans "+activeCat+" pour le moment.";listEl.appendChild(d);return;
+    d.textContent="Aucune vidéo dans "+activeCat+".";listEl.appendChild(d);return;
   }
   flt.forEach(x=>{
-    var cArr=x.comments||new Array();
-    var ok=(x.v||0)>=10000,nbCom=cArr.length,vCat=detectCategory(x);
+    var cArr=x.comments||new Array(),ok=(x.v||0)>=10000,nbCom=cArr.length,vCat=detectCategory(x);
     var card=document.createElement("div");card.className="vcard";card.onclick=()=>play(x.docId);
     var th=document.createElement("div");th.className="thumb";
-    var pill=document.createElement("span");pill.className="cat-pill";pill.textContent=vCat;
+    var pill=document.createElement("span");pill.className="cat-pill";pill.textContent=x.isYouTube?"📺 YouTube":vCat;
     var bp=document.createElement("span");bp.className="boost-pill";bp.textContent="⚡ "+(x.boosts||0);
-    var posterUrl=x.vUrl.replace("/video/upload/","/video/upload/so_1,w_480,q_auto,f_jpg/").replace(/\.[^/.]+$/,".jpg");
+    var posterUrl=x.isYouTube?x.thumbUrl:x.vUrl.replace("/video/upload/","/video/upload/so_1,w_480,q_auto,f_jpg/").replace(/\.[^/.]+$/,".jpg");
     var img=document.createElement("img");img.src=posterUrl;img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0";
     var ico=document.createElement("div");ico.className="play-ico";ico.textContent="▶";
     th.append(pill,bp,img,ico);
     var info=document.createElement("div");info.className="vinfo";
     var b=document.createElement("b");b.textContent=x.t;
     var meta=document.createElement("div");meta.style.cssText="color:#94a3b8;font-size:0.85rem;margin-top:3px";
-    meta.textContent=x.c+" • "+(x.v||0)+" vue(s) • 💬 "+nbCom+(x.mUrl?" • 🎵 Musique":"");
-    var b5=document.createElement("span");b5.className="b5k";b5.textContent=ok?"Monétisée (10K+)":(x.v||0)+" / 10 000 vues";
+    meta.textContent=x.isYouTube?(x.c+" • Chaîne YouTube"):(x.c+" • "+(x.v||0)+" vue(s) • 💬 "+nbCom+(x.mUrl?" • 🎵 Musique":""));
+    var b5=document.createElement("span");b5.className="b5k";b5.textContent=x.isYouTube?"Lecture directe Dechaki":(ok?"Monétisée (10K+)":(x.v||0)+" / 10 000 vues");
     info.append(b,meta,b5);card.append(th,info);listEl.appendChild(card);
   });
-                                                               }
+  }
   window.toggleSub=function(){if(!cur)return;var idx=subs.indexOf(cur.c);if(idx===-1)subs.push(cur.c);else subs.splice(idx,1);localStorage.setItem("dt_subs",JSON.stringify(subs));updateSubBtn();updNotifs();};
 function updateSubBtn(){if(!cur)return;var btn=document.getElementById("btnSub"),isSub=subs.indexOf(cur.c)!==-1;btn.textContent=isSub?"✅ Abonné":"🔔 S'abonner";btn.className=isSub?"bsub subbed":"bsub";}
 
 window.boostCur=async function(){
   if(!cur)return;
-  try{await updateDoc(doc(dbCloud,"videos",cur.docId),{boosts:increment(1)});alert("⚡ Tu as propulsé "+cur.c+" dans le classement mondial !");}catch(e){}
+  if(cur.isYouTube){cur.boosts=(cur.boosts||0)+1;alert("⚡ Tu as soutenu "+cur.c+" !");return;}
+  try{await updateDoc(doc(dbCloud,"videos",cur.docId),{boosts:increment(1)});alert("⚡ Soutien envoyé !");}catch(e){}
 };
 
 window.inviteFriend=function(){
-  if(!currentUser){alert("Connecte-toi d'abord dans l'onglet Compte pour obtenir ton lien de parrainage !");return go(5);}
+  if(!currentUser){alert("Connecte-toi d'abord !");return go(5);}
   var pseudo=currentUser.email.split("@")[0];
   var link=window.location.origin+window.location.pathname+"?ref="+encodeURIComponent(pseudo);
-  var msg=encodeURIComponent("🔥 Rejoins-moi sur Dechaki Tube et gagne de l'argent en regardant ou publiant des vidéos ! 👉 "+link);
+  var msg=encodeURIComponent("🔥 Rejoins-moi sur Dechaki Tube ! 👉 "+link);
   refBonus++;localStorage.setItem("dt_ref_count",refBonus);
   if(document.getElementById("refCount"))document.getElementById("refCount").textContent=refBonus;
   window.open("https://api.whatsapp."+"com/send?text="+msg,"_blank");
 };
 
 window.saveOffline=function(){
-  if(!cur||!cur.vUrl)return;
+  if(!cur)return;
+  if(cur.isYouTube)return alert("ℹ️ Vidéo YouTube en streaming uniquement.");
+  if(!cur.vUrl)return;
   var dlUrl=cur.vUrl.replace("/video/upload/","/video/upload/fl_attachment/");
-  var a=document.createElement("a");
-  a.href=dlUrl;
-  a.setAttribute("download",(cur.t||"video_dechaki")+".mp4");
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  alert("📥 Téléchargement démarré ! Regarde dans les Téléchargements de ton téléphone pour revoir cette vidéo hors-ligne sans connexion.");
+  var a=document.createElement("a");a.href=dlUrl;a.setAttribute("download",(cur.t||"video_dechaki")+".mp4");
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  alert("📥 Téléchargement démarré !");
 };
 
 function updNotifs(){
-  var mySubVids=db.filter(x=>subs.includes(x.c));
-  var unread=mySubVids.filter(x=>!seenNotifs.includes(x.docId));
-  var b=document.getElementById("notifBadge");
-  b.style.display=unread.length>0?"block":"none";b.textContent=unread.length;
+  var mySubVids=db.filter(x=>subs.includes(x.c)),unread=mySubVids.filter(x=>!seenNotifs.includes(x.docId));
+  var b=document.getElementById("notifBadge");b.style.display=unread.length>0?"block":"none";b.textContent=unread.length;
 }
 
 window.openNotifs=function(){
-  var mySubVids=db.filter(x=>subs.includes(x.c));
-  var list=document.getElementById("notifList");list.innerHTML="";
+  var mySubVids=db.filter(x=>subs.includes(x.c)),list=document.getElementById("notifList");list.innerHTML="";
   if(mySubVids.length===0){
     var p=document.createElement("div");p.style.cssText="color:#94a3b8;font-size:0.85rem";
-    p.textContent="Abonne-toi à des créateurs pour recevoir leurs nouvelles vidéos ici !";list.appendChild(p);
+    p.textContent="Abonne-toi à des créateurs pour recevoir leurs notifications !";list.appendChild(p);
   }else{
     mySubVids.forEach(x=>{
       if(!seenNotifs.includes(x.docId))seenNotifs.push(x.docId);
-      var it=document.createElement("div");it.className="nitem";
-      it.textContent="🔔 "+x.c+" a publié : « "+x.t+" »";
+      var it=document.createElement("div");it.className="nitem";it.textContent="🔔 "+x.c+" : « "+x.t+" »";
       it.onclick=()=>{closeNotifs();play(x.docId);};list.appendChild(it);
     });
     localStorage.setItem("dt_seen_notifs",JSON.stringify(seenNotifs));updNotifs();
@@ -543,7 +578,6 @@ window.openNotifs=function(){
   document.getElementById("notifModal").style.display="flex";
 };
 window.closeNotifs=function(){document.getElementById("notifModal").style.display="none";};
-
 window.shareWA=function(){if(!cur)return;var msg=encodeURIComponent("🎬 Regarde « "+cur.t+" » sur Dechaki Tube ! 👉 "+window.location.href);window.open("https://api.whatsapp."+"com/send?text="+msg,"_blank");};
 
 function renderComs(){
@@ -559,20 +593,36 @@ function renderComs(){
   }
 }
 
-window.sendCom=async function(){if(!cur)return;if(!currentUser){alert("Connecte-toi !");return go(5);}var inp=document.getElementById("cIn"),txt=inp.value.trim();if(!txt)return;inp.value="";try{await updateDoc(doc(dbCloud,"videos",cur.docId),{comments:arrayUnion({user:currentUser.email.split("@")[0],text:txt,at:Date.now()})});}catch(e){alert("Erreur : "+e.message);}};
-
-function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
+window.sendCom=async function(){
+  if(!cur)return;if(!currentUser){alert("Connecte-toi !");return go(5);}
+  var inp=document.getElementById("cIn"),txt=inp.value.trim();if(!txt)return;inp.value="";
+  if(cur.isYouTube){cur.comments=cur.comments||new Array();cur.comments.push({user:currentUser.email.split("@")[0],text:txt,at:Date.now()});return renderComs();}
+  try{await updateDoc(doc(dbCloud,"videos",cur.docId),{comments:arrayUnion({user:currentUser.email.split("@")[0],text:txt,at:Date.now()})});}catch(e){alert("Erreur : "+e.message);}
+};
+ function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
 
 window.play=function(docId){
-  var x=db.find(i=>i.docId===docId);if(!x)return;cur=x;clearInterval(tmr);
+  var x=allVideos().find(i=>i.docId===docId);if(!x)return;cur=x;clearInterval(tmr);
   var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";aud.currentTime=0;
-  document.getElementById("bPlay").style.display="block";document.getElementById("vT").textContent=x.t;document.getElementById("vM").textContent=x.c+" • "+(x.v||0)+" vue(s) vérifiée(s)";
+  document.getElementById("bPlay").style.display="block";
+  document.getElementById("vT").textContent=x.t;
+  document.getElementById("vM").textContent=x.isYouTube?(x.c+" • Vidéo YouTube"):(x.c+" • "+(x.v||0)+" vue(s) vérifiée(s)");
   updateSubBtn();renderComs();
-  if(x.mUrl)aud.src=x.mUrl;
   var mz=document.getElementById("mz");mz.innerHTML="";
+  var ac=document.getElementById("ac");
+  if(x.isYouTube){
+    var emb="https://www.youtube."+"com/embed/";
+    var ifr=document.createElement("iframe");
+    ifr.src=emb+x.ytId+"?autoplay=1&rel=0";
+    ifr.style.cssText="width:100%;height:230px;border:none;border-radius:12px;margin-bottom:8px;background:#000";
+    ifr.allowFullscreen=true;mz.appendChild(ifr);
+    ac.textContent="📺 Lecture YouTube intégrée sur Dechaki Tube";
+    window.scrollTo({top:0,behavior:"smooth"});return;
+  }
+  if(x.mUrl)aud.src=x.mUrl;
   var vEl=document.createElement("video");vEl.id="activeVid";vEl.src=x.vUrl;vEl.controls=true;vEl.playsInline=true;vEl.autoplay=true;
   mz.appendChild(vEl);
-  var ac=document.getElementById("ac"),seen=x.s||new Array();
+  var seen=x.s||new Array();
   vEl.onplay=()=>{if(x.mUrl&&aud.src)aud.play().catch(()=>{});};
   vEl.onpause=()=>{aud.pause();};
   vEl.onended=()=>{aud.pause();aud.currentTime=0;};
@@ -586,10 +636,7 @@ window.play=function(docId){
       if(active&&!active.paused&&!active.ended&&document.visibilityState==="visible"){
         sec--;
         if(sec>0)ac.textContent="⏳ Anti-triche vigilant (30s) : reste "+fmt(sec)+" de lecture active...";
-        else{
-          clearInterval(tmr);
-          try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});ac.textContent="✅ Vue mondiale de 30s validée (+1) !";}catch(e){}
-        }
+        else{clearInterval(tmr);try{await updateDoc(doc(dbCloud,"videos",x.docId),{v:increment(1),s:arrayUnion(currentUser.uid)});ac.textContent="✅ Vue mondiale de 30s validée (+1) !";}catch(e){}}
       }
     },1000);
   }
@@ -597,7 +644,6 @@ window.play=function(docId){
 };
 
 window.stp=function(){clearInterval(tmr);cur=null;var aud=document.getElementById("bgMusicPlayer");aud.pause();aud.src="";document.getElementById("mz").innerHTML="";document.getElementById("bPlay").style.display="none";};
-
 function wal(){
   var tot=0;
   for(var i=0;i<db.length;i++){
@@ -606,19 +652,18 @@ function wal(){
   }
   var pct=Math.min(100,Math.round((tot/10000)*100));
   document.getElementById("progBar").style.width=pct+"%";
-  document.getElementById("progTxt").textContent=tot+" / 10 000 vues ("+pct+"%) pour débloquer la monétisation Adsterra";
+  document.getElementById("progTxt").textContent=tot+" / 10 000 vues ("+pct+"%)";
   var g=(tot>=10000)?Math.floor(((tot-10000)/1000)*150):0;
   document.getElementById("sV").textContent=tot+" vue(s)";
   document.getElementById("sG").textContent=g+" FCFA";
-  document.getElementById("sM").textContent=(tot>=10000)?"✅ Monétisation Adsterra active : 150 FCFA / 1 000 vues":"Tarif Partenaire : 150 FCFA / 1 000 vues après 10 000 vues • Retrait min. : 5 000 FCFA";
+  document.getElementById("sM").textContent=(tot>=10000)?"✅ Monétisation active : 150 FCFA / 1 000 vues":"Tarif : 150 FCFA / 1 000 vues après 10 000 vues • Retrait min. : 5 000 FCFA";
 }
 
 window.pay=function(){
   if(!currentUser)return go(5);
   var g=parseInt(document.getElementById("sG").textContent)||0,a=document.getElementById("payA").value.trim(),m=document.getElementById("payM").value;
-  if(g<5000)return alert("Il faut atteindre 10 000 vues et au moins 5 000 FCFA de gains Adsterra.");
-  if(!a)return alert(m==="PayPal"?"Entre ton adresse email PayPal !":"Entre ton numéro "+m+" !");
-  if(m==="PayPal"&&!a.includes("@"))return alert("Entre une adresse email PayPal valide (ex: nom@gmail.com) !");
+  if(g<5000)return alert("Il faut atteindre 10 000 vues et 5 000 FCFA minimum.");
+  if(!a)return alert("Entre ton numéro ou email "+m+" !");
   var infoType=(m==="PayPal")?"Email PayPal : ":"Numéro : ";
   var msg=encodeURIComponent("💰 DEMANDE DE PAIEMENT DECHAKI TUBE\nCréateur : "+currentUser.email+"\nVues : "+document.getElementById("sV").textContent+"\nMontant : "+g+" FCFA\nMéthode : "+m+"\n"+infoType+a);
   window.open("https://api.whatsapp."+"com/send?phone="+ADMIN_WHATSAPP+"&text="+msg,"_blank");
@@ -626,7 +671,7 @@ window.pay=function(){
 
 window.faq=function(n){
   if(!currentUser)return alert("Connecte-toi d'abord !");
-  var rep=new Array("","💰 Monétisation : 150 FCFA par 1 000 vues valides après 10 000 vues (financé par Adsterra).","🛡️ Anti-Triche : 30 secondes réelles obligatoires, avance rapide bloquée, 1 vue par email.","📲 Retraits : Wave, Orange, MTN ou Email PayPal dès 5 000 FCFA.");
+  var rep=new Array("","💰 Monétisation : 150 FCFA / 1 000 vues après 10 000 vues.","🛡️ Anti-Triche : 30 secondes réelles obligatoires.","📲 Retraits : Wave, Orange, MTN ou PayPal dès 5 000 FCFA.");
   var d=document.createElement("div");d.className="m1";d.textContent=rep[n];
   document.getElementById("chat").appendChild(d);
 };
@@ -635,9 +680,8 @@ window.ask=function(){
   if(!currentUser)return alert("Connecte-toi d'abord !");
   var q=document.getElementById("qIn").value.trim();if(!q)return;
   document.getElementById("qIn").value="";
-  var c=document.getElementById("chat");
-  var d1=document.createElement("div");d1.className="m2";d1.textContent=q;
-  var d2=document.createElement("div");d2.className="m1";d2.textContent="🤖 Merci ! Continue de publier des vidéos originales sur Dechaki Tube pour monter dans le Top Mondial ⚡.";
+  var c=document.getElementById("chat"),d1=document.createElement("div");d1.className="m2";d1.textContent=q;
+  var d2=document.createElement("div");d2.className="m1";d2.textContent="🤖 Merci ! Continue de publier des vidéos originales sur Dechaki Tube ⚡.";
   c.append(d1,d2);c.scrollTop=c.scrollHeight;
 };
 
@@ -647,7 +691,7 @@ setTimeout(function(){
   ad.src="https://bicea.org"+Date.now();
   document.body.appendChild(ad);
 },3000);
-</script><script data-cfasync="false" src="https://bicea.org/14/000834d11b84e079e9e1275b5b7ab3b7"></script>
+</script><script data-cfasync="false" src="https://bicea.org"></script>
 <script data-cfasync="false" src="https://bicea.org"></script>
 </body>
 </html>
